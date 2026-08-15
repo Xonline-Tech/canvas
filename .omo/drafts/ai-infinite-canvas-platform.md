@@ -4,7 +4,7 @@ status: complete
 intent: clear
 review_required: false
 plan_path: .omo/plans/ai-infinite-canvas-platform.md
-plan_sha256: 8ed8ce1d21d0ce211a0cbf81552b40c16d1fc6a295c42fd36794b92867705055
+plan_sha256: 24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30
 review_round_id: har-20260815-006-8ed8ce1d
 round_status: cancelled_to_standard
 pending-action: execute .omo/plans/ai-infinite-canvas-platform.md with start-work
@@ -129,6 +129,7 @@ approach: 在空仓库初始化 Bun/Turborepo TypeScript monorepo，依法复用
 63. 模型成本使用管理员选择的组织基准币种与渠道价格/汇率；并发、调用量、存储和估算成本均采用硬配额，Admin 临时覆盖必须记录原因和审计。
 64. 默认保留策略优先保护创作历史：所有 live 引用及图片/视频成功历史永久保留；删除结果回收站30天，失败/迟到临时输出7天，任务元数据180天，审计365天，管理员可调整。
 65. 第三方渠道强制 HTTPS；worker 在实际提交前即时生成默认15分钟的媒体签名 URL，模板最多申请2小时，所有重定向逐跳重新执行域名、DNS 与地址策略。
+66. 执行环境为无 AVX 的 Westmere 级 KVM vCPU；固定 Bun 1.2.21 标准构建在已验证字节的 AVX 指令处 SIGILL。用户明确批准改用同版本官方 `bun-linux-x64-baseline.zip`，固定 SHA-256 `b7bf4b53a57c8dc3d1589222ce0a2af90210f720d2a8a79512a3e601b793590a`；当前 CPU 满足其 SSE4.2 最低要求，不允许改用主机 Bun。
 
 ## Scope IN
 1. B/S 全栈平台、单组织账号体系、项目与成员权限；一个项目包含多个独立画布。
@@ -160,11 +161,11 @@ approach: full-scope architecture plan with TDD execution waves; no product impl
 next-action: execute the delivered standard-review plan with start-work
 
 ## High-accuracy review state
-phase: delivered_standard_after_user_cancelled_strict_review
+phase: execution_amended_by_user_for_baseline_bun
 workspace_root: /home/code/Repository/github.com/Xonline-Tech/canvas
 runtime_home: null
 target: .omo/plans/ai-infinite-canvas-platform.md
-plan_sha256: 8ed8ce1d21d0ce211a0cbf81552b40c16d1fc6a295c42fd36794b92867705055
+plan_sha256: 24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30
 review_round_id: har-20260815-006-8ed8ce1d
 round_status: cancelled_to_standard
 completion_cas: status=in_flight + exact workspace/runtime/target/launch/round/digest/session receipt + live digest match + echoed binding
@@ -261,5 +262,10 @@ independent:
 ### User resolution of reviewer-protocol blocker
 - User explicitly selected `切换标准交付`, cancelling the strict high-accuracy completion condition.
 - Delivery basis: exact plan digest `8ed8ce1d21d0ce211a0cbf81552b40c16d1fc6a295c42fd36794b92867705055`; full structural pre-review PASS; valid unconditional Oracle `OKAY`; six substantive Momus approvals whose native formatting was retained as non-binding review evidence only.
+
+### Execution amendment: official Bun baseline
+- Runtime evidence confirmed the previously pinned standard Bun 1.2.21 executable traps on an AVX `vmovdqu ymm0` instruction while the KVM guest exposes Westmere/SSE4.2 without AVX/AVX2/xsave; archive corruption, loader, environment and seccomp were excluded.
+- User explicitly approved the official same-version baseline artifact and fixed SHA recorded in Decision 66; host Bun substitution remains forbidden.
+- Amended plan structural validation PASS: 149045 bytes, SHA-256 `24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30`; 83 tasks, DAG and 14 phases unchanged.
 <!-- When exploration is exhausted and unknowns are answered, set status: awaiting-approval. -->
 <!-- That durable record is the loop guard: on a later turn read it and resume at the gate instead of re-running exploration. -->
