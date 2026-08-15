@@ -1,0 +1,7 @@
+{
+  "name": "@canvas/malformed-workspace",
+  "version": "0.0.0",
+  "dependencies": {
+    "@canvas/contracts": "github:Xonline-Tech/canvas#main"
+  }
+}

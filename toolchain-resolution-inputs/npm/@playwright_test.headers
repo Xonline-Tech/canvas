@@ -1,0 +1,22 @@
+HTTP/1.1 200 Connection established
+
+HTTP/2 200 
+date: Sat, 15 Aug 2026 08:13:54 GMT
+content-type: application/json
+content-length: 9425727
+set-cookie: __cf_bm=_BDyNpDA.bTY1QTksvZbw9V0fSGIc0zglSe.ub5OFeE-1786781634.1735969-1.0.1.1-FGDXIdGRydJbyG6sB9f1JSSBLW07.ly_pWUpSlgtfPEB82k_rr2MIYXJfomaJtuJ1Qy9Y3LaSa50b3YFA2QY7pUY02FLDGxIN7z6tJ1i6OecZFHE_bNDlK0Wk6cHYkGO; HttpOnly; SameSite=None; Secure; Path=/; Domain=npmjs.org; Expires=Sat, 15 Aug 2026 08:43:54 GMT
+set-cookie: _cfuvid=sguzygnRqs9XcXVRvwbA8NXMMTLf2p.51Qb6S825_Ro-1786781634.1735969-1.0.1.1-6RgtVqBKu7bpkRHUveAsjB5i5tGiNNV3F2vZMcC5qY4; HttpOnly; SameSite=None; Secure; Path=/; Domain=npmjs.org
+cf-ray: a2b6be1d9dc5d747-NRT
+cf-cache-status: HIT
+accept-ranges: bytes
+access-control-allow-origin: *
+age: 170
+cache-control: public, max-age=300
+etag: "8b08d8a1dfdbe1b3b486fa21db56ec76"
+last-modified: Sat, 15 Aug 2026 05:30:48 GMT
+server: cloudflare
+vary: accept-encoding, accept
+
+x-task1-source-url: https://registry.npmjs.org/@playwright/test
+x-task1-body-sha256: 217f29b2aa15ee0c0eaff1a652e5c7839ad16265827373984d5ee7d1f478cef1
+:status: 200

@@ -1,0 +1,17 @@
+HTTP/1.1 200 OK
+Date: Sun, 16 Aug 2026 01:17:19 GMT
+Content-Type: application/vnd.oci.image.index.v1+json
+Content-Length: 8987
+Connection: keep-alive
+docker-content-digest: sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+x-task1-source-url: https://registry-1.docker.io/v2/library/caddy/manifests/2.10.2-alpine
+docker-distribution-api-version: registry/2.0
+etag: "sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d"
+docker-ratelimit-source: 141.11.130.44
+x-ratelimit-limit: 100;w=3600
+ratelimit-limit: 100;w=3600
+x-ratelimit-remaining: 97;w=3600
+ratelimit-remaining: 97;w=3600
+strict-transport-security: max-age=31536000
+
+:status: 200

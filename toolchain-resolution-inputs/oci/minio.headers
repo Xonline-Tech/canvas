@@ -1,0 +1,17 @@
+HTTP/1.1 200 OK
+Date: Sun, 16 Aug 2026 01:17:21 GMT
+Content-Type: application/vnd.oci.image.index.v1+json
+Content-Length: 2364
+Connection: keep-alive
+docker-content-digest: sha256:d249d1fb6966de4d8ad26c04754b545205ff15a62e4fd19ebd0f26fa5baacbc0
+x-task1-source-url: https://registry-1.docker.io/v2/minio/minio/manifests/RELEASE.2025-07-23T15-54-02Z
+docker-distribution-api-version: registry/2.0
+etag: "sha256:d249d1fb6966de4d8ad26c04754b545205ff15a62e4fd19ebd0f26fa5baacbc0"
+docker-ratelimit-source: 141.11.130.44
+x-ratelimit-limit: 100;w=3600
+ratelimit-limit: 100;w=3600
+x-ratelimit-remaining: 97;w=3600
+ratelimit-remaining: 97;w=3600
+strict-transport-security: max-age=31536000
+
+:status: 200

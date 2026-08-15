@@ -1,0 +1,22 @@
+HTTP/1.1 200 Connection established
+
+HTTP/2 200 
+date: Sat, 15 Aug 2026 08:12:56 GMT
+content-type: application/json
+content-length: 15551629
+set-cookie: __cf_bm=TggUDr2UXV4rseVcql6k8bvhC.XxajPO109BODksvSs-1786781576.230901-1.0.1.1-m6XjIOTbjj7l0crlYqS9MzjV7Q6gXLeM4e83VkgEhyoS_cJ8UrA3IszBNwJHD1hwqXcOE07jH9GHLRjD2Yr.P_AZpdObREm.2DgoFRGOYjIXu_uztA0Mo1UU1WyxOHxw; HttpOnly; SameSite=None; Secure; Path=/; Domain=npmjs.org; Expires=Sat, 15 Aug 2026 08:42:56 GMT
+set-cookie: _cfuvid=pL6zPNYU2pUl_W01H_JKa5rRUP7Px6.LZAY6nNu1hko-1786781576.230901-1.0.1.1-wJgSVVLYqmJ6GM96epKt8qY9dLcANRlkvopoq867O7k; HttpOnly; SameSite=None; Secure; Path=/; Domain=npmjs.org
+cf-ray: a2b6bcb36844d5be-NRT
+cf-cache-status: HIT
+accept-ranges: bytes
+access-control-allow-origin: *
+age: 196
+cache-control: public, max-age=300
+etag: "3d3a6017635d0b254a767bd7ab449adf"
+last-modified: Thu, 13 Aug 2026 08:33:48 GMT
+server: cloudflare
+vary: accept-encoding, accept
+
+x-task1-source-url: https://registry.npmjs.org/typescript
+x-task1-body-sha256: 58f1a64cd5fedcd099c112b5767058f5b8b04ff4ada64b803d35dd0f98e71e87
+:status: 200

@@ -1,0 +1,22 @@
+HTTP/1.1 200 Connection established
+
+HTTP/2 200 
+date: Sat, 15 Aug 2026 08:13:22 GMT
+content-type: application/json
+content-length: 10868886
+set-cookie: __cf_bm=x8z6Um8No9Ekr_zWCfeHzirbrVq93RVZQgfOg4c0wWk-1786781602.43386-1.0.1.1-c9zuBT40xjhi5s3fyrYFJKvJ.tRj4u0VkurUBvr.wVFf9kQ9YlQkM8Leq2rv5hzeWTNeecUJ4IqZ6jbK001s1AiJkGVf6sZFhJdntaMtqnwPTg6IhuhrFgLQRhWiNYwj; HttpOnly; SameSite=None; Secure; Path=/; Domain=npmjs.org; Expires=Sat, 15 Aug 2026 08:43:22 GMT
+set-cookie: _cfuvid=Ts1q.p4c45NRypnaf_iC1sBtEogMkLfla5Hc0IIP1ao-1786781602.43386-1.0.1.1-G68fNTAqAYjEDphzqiZLMvC2_otem_KwQAwndu5pyhk; HttpOnly; SameSite=None; Secure; Path=/; Domain=npmjs.org
+cf-ray: a2b6bd573da0d78b-NRT
+cf-cache-status: HIT
+accept-ranges: bytes
+access-control-allow-origin: *
+age: 222
+cache-control: public, max-age=300
+etag: "8470c07dfddb093ebd456fe892b45f99"
+last-modified: Fri, 14 Aug 2026 19:54:12 GMT
+server: cloudflare
+vary: accept-encoding, accept
+
+x-task1-source-url: https://registry.npmjs.org/tailwindcss
+x-task1-body-sha256: b46906b505e8516cbfc4933b53c7c22737095be3f652a5745fd700ea18ba4a0d
+:status: 200

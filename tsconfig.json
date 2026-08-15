@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.base.json",
+  "files": [],
+  "references": [
+    { "path": "apps/web" },
+    { "path": "apps/api" },
+    { "path": "apps/collab" },
+    { "path": "apps/worker" },
+    { "path": "packages/contracts" },
+    { "path": "packages/config" },
+    { "path": "packages/db" },
+    { "path": "packages/auth" },
+    { "path": "packages/authorization" },
+    { "path": "packages/audit" },
+    { "path": "packages/media" },
+    { "path": "packages/jobs" },
+    { "path": "packages/canvas-model" },
+    { "path": "packages/canvas-renderer" },
+    { "path": "packages/canvas-sdk" },
+    { "path": "packages/template-dsl" },
+    { "path": "packages/testkit" }
+  ]
+}

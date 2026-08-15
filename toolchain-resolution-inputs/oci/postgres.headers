@@ -1,0 +1,17 @@
+HTTP/1.1 200 OK
+Date: Sun, 16 Aug 2026 01:17:15 GMT
+Content-Type: application/vnd.oci.image.index.v1+json
+Content-Length: 6496
+Connection: keep-alive
+docker-content-digest: sha256:84560e3b9c6874893fc4e2854f5dc3e7c1a37bc9d1dfd7a8c641310ae22ba5ad
+x-task1-source-url: https://registry-1.docker.io/v2/library/postgres/manifests/17-bookworm
+docker-distribution-api-version: registry/2.0
+etag: "sha256:84560e3b9c6874893fc4e2854f5dc3e7c1a37bc9d1dfd7a8c641310ae22ba5ad"
+docker-ratelimit-source: 141.11.130.44
+x-ratelimit-limit: 100;w=3600
+ratelimit-limit: 100;w=3600
+x-ratelimit-remaining: 98;w=3600
+ratelimit-remaining: 98;w=3600
+strict-transport-security: max-age=31536000
+
+:status: 200

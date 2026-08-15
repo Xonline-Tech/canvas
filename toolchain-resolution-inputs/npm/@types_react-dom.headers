@@ -1,0 +1,22 @@
+HTTP/1.1 200 Connection established
+
+HTTP/2 200 
+date: Sun, 16 Aug 2026 01:22:20 GMT
+content-type: application/json
+content-length: 432855
+set-cookie: __cf_bm=0zQpjmd_3AAdya7cuY6.Ny32oRCq8xqkd20Kq3Tk_88-1786843340.9050024-1.0.1.1-VS_y3ZRWbP4sjF9EEhcmOVocs9LFyse0tPehJC_sjMR0zGjurzlRNG5InltpPETUjrTxnwNpA7uzOJJzQWiLcze_HkLjEwloIbhzGwpnJQaC2qZc_7myb2NcWRZWRcpy; HttpOnly; SameSite=None; Secure; Path=/; Domain=npmjs.org; Expires=Sun, 16 Aug 2026 01:52:20 GMT
+set-cookie: _cfuvid=W1d26MaqydH3U388sEhZw7HdpdRXAOodJ_PPZBFkjyk-1786843340.9050024-1.0.1.1-yO87r02SXOnz1O5daXAqEOue6RjuB0FIBzEdRfoZ9_U; HttpOnly; SameSite=None; Secure; Path=/; Domain=npmjs.org
+cf-ray: a2bca0a0ad0e1bff-NRT
+cf-cache-status: HIT
+accept-ranges: bytes
+access-control-allow-origin: *
+age: 97
+cache-control: public, max-age=300
+etag: "48dafe45d25008c073487e6a1f70443b"
+last-modified: Thu, 30 Jul 2026 21:53:07 GMT
+server: cloudflare
+vary: accept-encoding, accept
+
+x-task1-source-url: https://registry.npmjs.org/@types/react-dom
+x-task1-body-sha256: 4ba7cb627a9474033df518ac4208aa0ec9a6914b9d4812127503d58bc5f9dc40
+:status: 200

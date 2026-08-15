@@ -1,0 +1,22 @@
+HTTP/1.1 200 Connection established
+
+HTTP/2 200 
+date: Sat, 15 Aug 2026 08:13:28 GMT
+content-type: application/json
+content-length: 1782831
+set-cookie: __cf_bm=F3ycL1SzfYJzm0Wkx2BulNGxer2cShKO4FTv5vCAZE0-1786781608.585716-1.0.1.1-P49MppIK7oA7Lwjz.KCdMShYBTMWU1BMRi0D6iLP8mrr.Whtwo2L72BS2pzw_eTbHrilmZwUoMUh5lRxSZzyFk0MNZsFW9WRrL7P.Lv6cXnYGZ2_nL1elDO7DSpFBdip; HttpOnly; SameSite=None; Secure; Path=/; Domain=npmjs.org; Expires=Sat, 15 Aug 2026 08:43:28 GMT
+set-cookie: _cfuvid=gqHIwiFsuwG2r0SvA8.nhGV2bURxCr.ZZpPX8LbSIrk-1786781608.585716-1.0.1.1-0lmTTDqDAbpJwjgxduHxJ9uEEzOif7eLQ_XKZ5uOVeM; HttpOnly; SameSite=None; Secure; Path=/; Domain=npmjs.org
+cf-ray: a2b6bd7da9fae376-NRT
+cf-cache-status: HIT
+accept-ranges: bytes
+access-control-allow-origin: *
+age: 84
+cache-control: public, max-age=300
+etag: "c3b4d4fca0e84e0e8ce6527a526ceddf"
+last-modified: Thu, 13 Aug 2026 16:00:00 GMT
+server: cloudflare
+vary: accept-encoding, accept
+
+x-task1-source-url: https://registry.npmjs.org/fastify
+x-task1-body-sha256: 298b2e351fbe2529aac15ff98abcca45006fccc90bfd3ba8570e95f256b46a6c
+:status: 200

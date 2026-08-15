@@ -1,0 +1,17 @@
+node_modules/
+.toolchain/
+.task1-tmp/
+.turbo/
+**/.turbo/
+.bun/
+**/.bun/
+dist/
+build/
+*.tsbuildinfo
+**/*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+.omo/evidence/
+.omo/ledger/
+.omo/boulder/

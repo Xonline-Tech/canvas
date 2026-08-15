@@ -1,0 +1,22 @@
+HTTP/1.1 200 Connection established
+
+HTTP/2 200 
+date: Sat, 15 Aug 2026 08:13:18 GMT
+content-type: application/json
+content-length: 38924120
+set-cookie: __cf_bm=F33ouh0lWgMKopypBFXKoAflQwfQCip75Xo_oE_2TiA-1786781598.9869993-1.0.1.1-uv56qtAHX96lJYfDADDvgeFzsckFwlPzujV2p0isIfyO_rj_h18cVY9L20Dw8szporl.xP79_fTsa7rkBm1Vim3B5f5wmSSgaf_MhR6hWBBCQf4l9AoJ6VaapcHtvGhF; HttpOnly; SameSite=None; Secure; Path=/; Domain=npmjs.org; Expires=Sat, 15 Aug 2026 08:43:18 GMT
+set-cookie: _cfuvid=D5DT1hbi57aq29sm4HVG4fRzPFHaPgbV0lnMQxaLiGg-1786781598.9869993-1.0.1.1-vL03cE69LIQC.4lTBVfuXWcwUvJTCCcSiyR5vXZ95yE; HttpOnly; SameSite=None; Secure; Path=/; Domain=npmjs.org
+cf-ray: a2b6bd41ad18c170-NRT
+cf-cache-status: HIT
+accept-ranges: bytes
+access-control-allow-origin: *
+age: 182
+cache-control: public, max-age=300
+etag: "958f1364d464d7c5b4202cbf5aff9bb8"
+last-modified: Thu, 06 Aug 2026 13:47:56 GMT
+server: cloudflare
+vary: accept-encoding, accept
+
+x-task1-source-url: https://registry.npmjs.org/vite
+x-task1-body-sha256: 142543d42eb70328a13eb36e60b9a539722eeb51ed98851623656061b7542f1b
+:status: 200

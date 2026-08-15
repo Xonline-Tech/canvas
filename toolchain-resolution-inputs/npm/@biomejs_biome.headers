@@ -1,0 +1,22 @@
+HTTP/1.1 200 Connection established
+
+HTTP/2 200 
+date: Sat, 15 Aug 2026 08:13:50 GMT
+content-type: application/json
+content-length: 360584
+set-cookie: __cf_bm=JUXOGDpZq9_uqNYLHcHSpt8Bx8idmZaZwFDF6q.e8f4-1786781630.4999924-1.0.1.1-G4Ty0VDwO7aZ1X4wd0WLuB.USCc_Y8TkQJhxk9OX14lSNRADD5IQw3QpgLe_u5LF3O3GhDAl6B.niMYg87FnpuS8QBgl_x0Jdrjfks2GDyQXetLGJB5KuS_E4ZLzsQlc; HttpOnly; SameSite=None; Secure; Path=/; Domain=npmjs.org; Expires=Sat, 15 Aug 2026 08:43:50 GMT
+set-cookie: _cfuvid=fraCMj_aArA5eyy.6br9rWNAQl_t_KofT8wqXbp.ZYQ-1786781630.4999924-1.0.1.1-pX5CjfafXNuAT.agB_mX0gB.DU7EXWPrlL_stJxJt.4; HttpOnly; SameSite=None; Secure; Path=/; Domain=npmjs.org
+cf-ray: a2b6be069d0ed789-NRT
+cf-cache-status: HIT
+accept-ranges: bytes
+access-control-allow-origin: *
+age: 226
+cache-control: public, max-age=300
+etag: "62803873a760ba159b4e3aebc945ad50"
+last-modified: Tue, 11 Aug 2026 08:57:59 GMT
+server: cloudflare
+vary: accept-encoding, accept
+
+x-task1-source-url: https://registry.npmjs.org/@biomejs/biome
+x-task1-body-sha256: 87e6c8b32d0d7bf5af545cc84f378ce2e5d4d0ca89e65e41f1df975e86afe6cd
+:status: 200

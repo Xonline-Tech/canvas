@@ -1,0 +1,15 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: sh scripts/bootstrap-toolchain.sh --verify-only
+      - run: sh scripts/resolve-offline.sh
+      - run: sh scripts/with-verified-bun.sh install --frozen-lockfile
+      - run: sh scripts/with-verified-bun.sh run test:tooling -- --case workspace
+      - run: sh scripts/with-verified-bun.sh run check
+      - run: sh scripts/with-verified-bun.sh run test:unit
+      - run: sh scripts/with-verified-bun.sh run build
+      - run: sh scripts/with-verified-bun.sh run check

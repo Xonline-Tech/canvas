@@ -1,0 +1,8 @@
+{
+  "name": "@canvas/media",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "\"$BUN_EXE\" --version && \"$BUN_EXE\" build src/index.ts --outdir dist"
+  }
+}
