@@ -14,6 +14,12 @@
     }
   },
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "overrides": [
+    {
+      "includes": ["planning/*.json"],
+      "formatter": { "enabled": false }
+    }
+  ],
   "files": {
     "includes": [
       "**",

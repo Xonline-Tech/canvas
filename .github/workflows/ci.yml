@@ -9,7 +9,6 @@ jobs:
       - run: sh scripts/resolve-offline.sh
       - run: sh scripts/with-verified-bun.sh install --frozen-lockfile
       - run: sh scripts/with-verified-bun.sh run test:tooling -- --case workspace
-      - run: sh scripts/with-verified-bun.sh run check
-      - run: sh scripts/with-verified-bun.sh run test:unit
-      - run: sh scripts/with-verified-bun.sh run build
+      - run: sh scripts/with-verified-bun.sh run verify:fresh
+      - run: sh scripts/with-verified-bun.sh run evidence:ci-flow
       - run: sh scripts/with-verified-bun.sh run check

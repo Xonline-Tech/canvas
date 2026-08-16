@@ -1,0 +1,112 @@
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import type { z } from "zod";
+import { EvidenceError } from "./errors";
+import { artifactProof } from "./files";
+import { runCommand } from "./git";
+import type { commandEvidenceSchema } from "./receipt-types";
+
+export type CommandEvidence = z.infer<typeof commandEvidenceSchema>;
+
+export type FreshOptions = {
+  readonly executionRoot: string;
+  readonly toolRoot: string;
+  readonly attemptDir: string;
+  readonly cacheRoot: string;
+  readonly homeRoot: string;
+  readonly commandIndex: number;
+  readonly argv: readonly string[];
+  readonly taskStartedAtUtc: string;
+  readonly timeoutMs?: number;
+};
+
+const cacheNames = ["bun", "turbo", "browser", "test"] as const;
+
+export const runFresh = (options: FreshOptions): CommandEvidence => {
+  const cacheRoot = resolve(options.cacheRoot, String(options.commandIndex));
+  rmSync(cacheRoot, { force: true, recursive: true });
+  const parsedCaches = {
+    bun: join(cacheRoot, "bun"),
+    turbo: join(cacheRoot, "turbo"),
+    browser: join(cacheRoot, "browser"),
+    test: join(cacheRoot, "test"),
+  };
+  for (const name of cacheNames)
+    mkdirSync(parsedCaches[name], { recursive: true });
+  const startedAtUtc = new Date().toISOString();
+  if (Date.parse(startedAtUtc) < Date.parse(options.taskStartedAtUtc)) {
+    throw new EvidenceError("freshness", "command started before the task");
+  }
+  const command = options.argv[0];
+  if (command === undefined)
+    throw new EvidenceError("boundary", "mandatory argv is empty");
+  const verifiedBunDirectory = resolve(
+    options.toolRoot,
+    ".toolchain/bun-linux-x64-baseline/bun-linux-x64-baseline",
+  );
+  const { PATH: inheritedPath = "" } = process.env;
+  const commandOptions = {
+    env: {
+      BUN_INSTALL_CACHE_DIR: parsedCaches.bun,
+      TURBO_CACHE_DIR: parsedCaches.turbo,
+      PLAYWRIGHT_BROWSERS_PATH: parsedCaches.browser,
+      TEST_CACHE_DIR: parsedCaches.test,
+      TURBO_FORCE: "true",
+      TURBO_TOKEN: "",
+      TURBO_TEAM: "",
+      HOME: options.homeRoot,
+      PATH: `${verifiedBunDirectory}:${inheritedPath}`,
+      GIT_CONFIG_COUNT: "4",
+      GIT_CONFIG_KEY_0: "protocol.file.allow",
+      GIT_CONFIG_VALUE_0: "never",
+      GIT_CONFIG_KEY_1: "protocol.http.allow",
+      GIT_CONFIG_VALUE_1: "never",
+      GIT_CONFIG_KEY_2: "protocol.https.allow",
+      GIT_CONFIG_VALUE_2: "never",
+      GIT_CONFIG_KEY_3: "protocol.ssh.allow",
+      GIT_CONFIG_VALUE_3: "never",
+    },
+    ...(options.timeoutMs === undefined
+      ? {}
+      : { timeoutMs: options.timeoutMs }),
+  };
+  const result = runCommand(
+    options.executionRoot,
+    command,
+    options.argv.slice(1),
+    commandOptions,
+  );
+  const output = `${result.stdout}${result.stderr}`;
+  const artifactName = `command-${options.commandIndex}.log`;
+  const artifactPath = resolve(options.attemptDir, artifactName);
+  mkdirSync(options.attemptDir, { recursive: true });
+  writeFileSync(
+    artifactPath,
+    `${output}\n[evidence] exit=${result.exitCode} timeout=${result.timedOut} signal=${result.signal ?? "none"}\n`,
+    { flag: "wx" },
+  );
+  const artifact = artifactProof(options.attemptDir, artifactName);
+  const endedAtUtc = new Date().toISOString();
+  if (/cache hit|remote cache|FULL TURBO/i.test(output)) {
+    throw new EvidenceError(
+      "freshness",
+      "cache hit detected in mandatory command output",
+    );
+  }
+  return {
+    argv: [...options.argv],
+    exitCode: result.exitCode,
+    timedOut: result.timedOut,
+    signal: result.signal,
+    startedAtUtc,
+    endedAtUtc,
+    artifact,
+    cache: {
+      ...parsedCaches,
+      remoteDisabled: true,
+      forceExecution: true,
+      localHits: [],
+      remoteHits: [],
+    },
+  };
+};
