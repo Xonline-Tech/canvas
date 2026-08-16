@@ -22,6 +22,20 @@ export type FreshOptions = {
 
 const cacheNames = ["bun", "turbo", "browser", "test"] as const;
 
+const processProxy = (): NodeJS.ProcessEnv => {
+  const environment: NodeJS.ProcessEnv = {};
+  for (const name of [
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "http_proxy",
+    "https_proxy",
+  ]) {
+    const value = process.env[name];
+    if (value !== undefined) environment[name] = value;
+  }
+  return environment;
+};
+
 export const runFresh = (options: FreshOptions): CommandEvidence => {
   const cacheRoot = resolve(options.cacheRoot, String(options.commandIndex));
   rmSync(cacheRoot, { force: true, recursive: true });
@@ -65,6 +79,7 @@ export const runFresh = (options: FreshOptions): CommandEvidence => {
       GIT_CONFIG_VALUE_2: "never",
       GIT_CONFIG_KEY_3: "protocol.ssh.allow",
       GIT_CONFIG_VALUE_3: "never",
+      ...processProxy(),
     },
     ...(options.timeoutMs === undefined
       ? {}
@@ -82,7 +97,7 @@ export const runFresh = (options: FreshOptions): CommandEvidence => {
   mkdirSync(options.attemptDir, { recursive: true });
   writeFileSync(
     artifactPath,
-    `${output}\n[evidence] exit=${result.exitCode} timeout=${result.timedOut} signal=${result.signal ?? "none"}\n`,
+    `${output}\n[evidence] command=${options.commandIndex} exit=${result.exitCode} timeout=${result.timedOut} signal=${result.signal ?? "none"}\n`,
     { flag: "wx" },
   );
   const artifact = artifactProof(options.attemptDir, artifactName);

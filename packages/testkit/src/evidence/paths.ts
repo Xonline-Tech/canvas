@@ -180,6 +180,25 @@ export const readContainedText = (
   }
 };
 
+export const readContainedBytes = (
+  root: string,
+  path: string,
+  description: string,
+): Buffer => {
+  const candidate = containedPath(root, path, description);
+  const descriptor = openSync(
+    candidate,
+    constants.O_RDONLY | constants.O_NOFOLLOW,
+  );
+  try {
+    const rechecked = containedPath(root, path, description);
+    assertOpenedFile(descriptor, rechecked, description);
+    return readFileSync(descriptor);
+  } finally {
+    closeSync(descriptor);
+  }
+};
+
 export const readNoFollowText = (path: string, description: string): string => {
   const candidate = safeOutputPath(path, description);
   const descriptor = openSync(

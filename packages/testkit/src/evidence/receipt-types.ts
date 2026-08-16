@@ -15,6 +15,22 @@ export const artifactProofSchema = fileProofSchema
   .extend({ createdAtUtc: utcSchema })
   .strict();
 
+export const failingFirstCommandSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    argv: z.array(z.string()).min(1),
+    exitCode: z.number().int(),
+    signal: z.string().min(1).nullable(),
+    timedOut: z.boolean(),
+    bunVersion: z.literal("1.2.21"),
+    bunBinarySha256: sha256Schema,
+    startedAtUtc: utcSchema,
+    endedAtUtc: utcSchema,
+    log: fileProofSchema,
+  })
+  .strict();
+export type FailingFirstCommand = z.infer<typeof failingFirstCommandSchema>;
+
 export const commandEvidenceSchema = z
   .object({
     argv: z.array(z.string()).min(1),
@@ -49,6 +65,7 @@ export const preReceiptSchema = z
     attemptId: z.string().min(1),
     taskStartedAtUtc: utcSchema,
     sourceTree: gitObjectSchema,
+    sourceBase: gitObjectSchema.optional(),
     ownedFiles: z.array(z.string().min(1)).min(1),
     dirtyExclusions: z.array(
       z.object({ path: z.string().min(1), status: z.string().min(1) }),
@@ -56,6 +73,7 @@ export const preReceiptSchema = z
     commands: z.array(commandEvidenceSchema).min(1),
     tools: z.object({
       bun: z.literal("1.2.21"),
+      bunBinarySha256: sha256Schema.optional(),
       node: z.string().min(1),
       turbo: z.string().min(1),
       typescript: z.string().min(1),
@@ -70,6 +88,7 @@ export const preReceiptSchema = z
     frozenInputs: z.array(fileProofSchema).min(1),
     artifacts: z.array(artifactProofSchema),
     failingFirst: artifactProofSchema,
+    failingFirstCommand: failingFirstCommandSchema.optional(),
     createdAtUtc: utcSchema,
   })
   .strict();

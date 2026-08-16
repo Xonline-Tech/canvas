@@ -1,0 +1,123 @@
+import { EvidenceError } from "./errors";
+import type { FileProof } from "./files";
+import { canonicalJson } from "./hash";
+import { readContainedText } from "./paths";
+import { failingFirstCommandSchema, type PreReceipt } from "./receipt-types";
+
+const BUN_BINARY_SHA256 =
+  "42e85e0158591bb3d1a2039c3b265fff96d5bb7c09c50cf11dea67adf11759c0";
+const task74Argv = [
+  ["bun", "run", "plan:lint"],
+  ["bun", "run", "evidence:verify", "--", "--fixtures"],
+  ["bun", "run", "check"],
+  ["bun", "run", "test:unit"],
+  ["bun", "run", "build"],
+] as const;
+const task55Argv = [
+  ["bun", "run", "third-party:verify"],
+  ["bun", "run", "test:unit"],
+  ["bun", "run", "check"],
+  ["bun", "run", "build"],
+  ["bun", "run", "third-party:verify"],
+] as const;
+const task55FailingArgv = [
+  "bun",
+  "test",
+  "--timeout",
+  "120000",
+  "tests/unit/evidence-task55.test.ts",
+  "tests/unit/third-party-legal-contract.test.ts",
+] as const;
+
+const verifyArgv = (
+  pre: PreReceipt,
+  expected: readonly (readonly string[])[],
+  task: 55 | 74,
+): void => {
+  const actual = pre.commands.map((command) => command.argv);
+  if (canonicalJson(actual) !== canonicalJson(expected)) {
+    throw new EvidenceError(
+      "receipt",
+      `Task ${task} mandatory argv sequence is not exact`,
+    );
+  }
+};
+
+const verifyTask55 = (attemptDir: string, pre: PreReceipt): void => {
+  verifyArgv(pre, task55Argv, 55);
+  if (pre.sourceBase === undefined) {
+    throw new EvidenceError(
+      "receipt",
+      "Task 55 amendment sourceBase is missing",
+    );
+  }
+  const command = pre.failingFirstCommand;
+  if (command === undefined) {
+    throw new EvidenceError(
+      "receipt",
+      "Task 55 failing-first command is missing",
+    );
+  }
+  if (
+    canonicalJson(command.argv) !== canonicalJson(task55FailingArgv) ||
+    command.exitCode === 0 ||
+    (command.signal === null && command.timedOut && command.exitCode === 0) ||
+    command.bunVersion !== "1.2.21" ||
+    command.bunBinarySha256 !== BUN_BINARY_SHA256 ||
+    pre.tools.bunBinarySha256 !== BUN_BINARY_SHA256
+  ) {
+    throw new EvidenceError(
+      "receipt",
+      "Task 55 failing-first runtime or result is invalid",
+    );
+  }
+  const artifact = failingFirstCommandSchema.parse(
+    JSON.parse(
+      readContainedText(
+        attemptDir,
+        pre.failingFirst.path,
+        "Task55 failing-first artifact",
+      ),
+    ),
+  );
+  if (canonicalJson(artifact) !== canonicalJson(command)) {
+    throw new EvidenceError(
+      "receipt",
+      "Task 55 failing-first artifact drifted",
+    );
+  }
+  const start = Date.parse(command.startedAtUtc);
+  const end = Date.parse(command.endedAtUtc);
+  const taskStart = Date.parse(pre.taskStartedAtUtc);
+  const firstCommandStart = Date.parse(pre.commands[0]?.startedAtUtc ?? "");
+  if (start < taskStart || end < start || end > firstCommandStart) {
+    throw new EvidenceError(
+      "receipt",
+      "Task 55 failing-first timestamps drifted",
+    );
+  }
+};
+
+export const verifyTaskReceipt = (
+  attemptDir: string,
+  pre: PreReceipt,
+): void => {
+  if (
+    pre.commands.some(
+      (command) =>
+        command.exitCode !== 0 || command.timedOut || command.signal !== null,
+    )
+  ) {
+    throw new EvidenceError(
+      "receipt",
+      "recorded mandatory command did not pass",
+    );
+  }
+  if (pre.task === 74) verifyArgv(pre, task74Argv, 74);
+  if (pre.task === 55) verifyTask55(attemptDir, pre);
+};
+
+export const taskReceiptProofs = (pre: PreReceipt): readonly FileProof[] =>
+  pre.task === 55 && pre.failingFirstCommand !== undefined
+    ? [pre.failingFirstCommand.log]
+    : [];

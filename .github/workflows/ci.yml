@@ -11,4 +11,5 @@ jobs:
       - run: sh scripts/with-verified-bun.sh run test:tooling -- --case workspace
       - run: sh scripts/with-verified-bun.sh run verify:fresh
       - run: sh scripts/with-verified-bun.sh run evidence:ci-flow
+      - run: sh scripts/with-verified-bun.sh run third-party:verify
       - run: sh scripts/with-verified-bun.sh run check

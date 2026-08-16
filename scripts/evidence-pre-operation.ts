@@ -51,7 +51,11 @@ export const runPreOperation = (
   let operationError: unknown;
   let cleanupError: unknown;
   try {
-    const source = prepareSource(root, values(arguments_, "--owned"));
+    const source = prepareSource(
+      root,
+      values(arguments_, "--owned"),
+      cliOption(arguments_, "--source-base"),
+    );
     lease = createRuntimeLease(root, taskRuntimeRoot);
     const stagingDir = resolve(taskRuntimeRoot, "publication");
     const commands = runFreshSequence({

@@ -5,12 +5,19 @@ import { relativeSegments } from "./paths";
 
 export type SourceCapture = {
   readonly sourceTree: string;
+  readonly sourceBase?: string;
   readonly ownedFiles: readonly string[];
   readonly dirtyExclusions: readonly StatusEntry[];
 };
 
-const stagedPaths = (root: string): readonly string[] =>
-  git(root, ["diff", "--cached", "--name-only", "--diff-filter=ACDMRTUXB"])
+const stagedPaths = (root: string, sourceBase?: string): readonly string[] =>
+  git(root, [
+    "diff",
+    "--cached",
+    "--name-only",
+    "--diff-filter=ACDMRTUXB",
+    ...(sourceBase === undefined ? [] : [sourceBase]),
+  ])
     .split("\n")
     .filter((path) => path.length > 0)
     .sort();
@@ -43,6 +50,7 @@ const assertDirtyExclusions = (root: string, capture: SourceCapture): void => {
 export const prepareSource = (
   root: string,
   ownedFiles: readonly string[],
+  requestedBase?: string,
 ): SourceCapture => {
   for (const path of ownedFiles) relativeSegments(path, "owned file path");
   const owned = [...new Set(ownedFiles)].sort();
@@ -53,7 +61,11 @@ export const prepareSource = (
     );
   }
   git(root, ["add", "--", ...owned]);
-  const staged = stagedPaths(root);
+  const sourceBase =
+    requestedBase === undefined
+      ? undefined
+      : git(root, ["rev-parse", `${requestedBase}^{commit}`]);
+  const staged = stagedPaths(root, sourceBase);
   if (!sameStrings(staged, owned)) {
     throw new EvidenceError("git", "staged files differ from task-owned files");
   }
@@ -67,6 +79,7 @@ export const prepareSource = (
   }
   return {
     sourceTree: git(root, ["write-tree"]),
+    ...(sourceBase === undefined ? {} : { sourceBase }),
     ownedFiles: owned,
     dirtyExclusions: sortedStatus(
       status.filter((entry) => !owned.includes(entry.path)),
@@ -81,7 +94,7 @@ export const assertPreparedSource = (
   if (git(root, ["write-tree"]) !== capture.sourceTree) {
     throw new EvidenceError("receipt", "index changed after source capture");
   }
-  if (!sameStrings(stagedPaths(root), capture.ownedFiles)) {
+  if (!sameStrings(stagedPaths(root, capture.sourceBase), capture.ownedFiles)) {
     throw new EvidenceError("receipt", "owned staged files drifted after test");
   }
   const ownedStatus = statusEntries(root).filter((entry) =>

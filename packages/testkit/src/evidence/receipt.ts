@@ -6,9 +6,10 @@ import { artifactProof, fileProof } from "./files";
 import { git, runCommand } from "./git";
 import { canonicalJson } from "./hash";
 import { frozenInputPaths } from "./legacy";
-import { planDescriptor } from "./paths";
+import { planDescriptor, readContainedText } from "./paths";
 import {
   type FinalReceipt,
+  failingFirstCommandSchema,
   finalReceiptSchema,
   type PreReceipt,
   preReceiptSchema,
@@ -67,6 +68,26 @@ export const buildPreReceipt = (options: PreReceiptOptions): PreReceipt => {
     throw new EvidenceError("receipt", "mandatory command failed");
   }
   const createdAtUtc = new Date().toISOString();
+  const failingFirst = artifactProof(
+    options.attemptDir,
+    options.failingFirstPath,
+  );
+  const failingFirstCommand =
+    options.task === 55
+      ? failingFirstCommandSchema.parse(
+          JSON.parse(
+            readContainedText(
+              options.attemptDir,
+              options.failingFirstPath,
+              "failing-first command artifact",
+            ),
+          ),
+        )
+      : undefined;
+  const bunBinary = fileProof(
+    options.toolRoot,
+    ".toolchain/bun-linux-x64-baseline/bun-linux-x64-baseline/bun",
+  );
   return preReceiptSchema.parse({
     schemaVersion: 1,
     phase: "pre",
@@ -79,6 +100,9 @@ export const buildPreReceipt = (options: PreReceiptOptions): PreReceipt => {
     attemptId: options.attemptId,
     taskStartedAtUtc: options.taskStartedAtUtc,
     sourceTree: options.source.sourceTree,
+    ...(options.source.sourceBase === undefined
+      ? {}
+      : { sourceBase: options.source.sourceBase }),
     ownedFiles: options.source.ownedFiles,
     dirtyExclusions: options.source.dirtyExclusions,
     commands: options.commands,
@@ -91,6 +115,7 @@ export const buildPreReceipt = (options: PreReceiptOptions): PreReceipt => {
         ),
         ["--version"],
       ),
+      bunBinarySha256: bunBinary.sha256,
       node: version(options.root, "node", ["--version"]),
       turbo: version(
         options.toolRoot,
@@ -116,7 +141,8 @@ export const buildPreReceipt = (options: PreReceiptOptions): PreReceipt => {
     artifacts: options.artifactPaths.map((path) =>
       artifactProof(options.attemptDir, path),
     ),
-    failingFirst: artifactProof(options.attemptDir, options.failingFirstPath),
+    failingFirst,
+    ...(failingFirstCommand === undefined ? {} : { failingFirstCommand }),
     createdAtUtc,
   });
 };

@@ -15,20 +15,13 @@ import {
   preReceiptSchema,
 } from "./receipt-types";
 import { assertCommittedSource } from "./source";
+import { taskReceiptProofs, verifyTaskReceipt } from "./task-receipt";
 
 export type VerifyOptions = {
   readonly root: string;
   readonly prePath: string;
   readonly finalPath: string;
 };
-
-const task74Argv = [
-  ["bun", "run", "plan:lint"],
-  ["bun", "run", "evidence:verify", "--", "--fixtures"],
-  ["bun", "run", "check"],
-  ["bun", "run", "test:unit"],
-  ["bun", "run", "build"],
-] as const;
 
 const sameProof = (expected: FileProof, actual: FileProof): boolean =>
   expected.path === actual.path &&
@@ -94,28 +87,6 @@ const verifyTimestamps = (
   }
 };
 
-const verifyTaskCommands = (pre: PreReceipt): void => {
-  if (
-    pre.commands.some(
-      (command) =>
-        command.exitCode !== 0 || command.timedOut || command.signal !== null,
-    )
-  ) {
-    throw new EvidenceError(
-      "receipt",
-      "recorded mandatory command did not pass",
-    );
-  }
-  if (pre.task !== 74) return;
-  const actual = pre.commands.map((command) => command.argv);
-  if (canonicalJson(actual) !== canonicalJson(task74Argv)) {
-    throw new EvidenceError(
-      "receipt",
-      "Task 74 mandatory argv sequence is not exact",
-    );
-  }
-};
-
 const verifyUniqueProofs = (
   root: string,
   attemptDir: string,
@@ -131,6 +102,9 @@ const verifyUniqueProofs = (
   };
   for (const command of pre.commands) register(attemptDir, command.artifact);
   register(attemptDir, pre.failingFirst);
+  for (const proof of taskReceiptProofs(pre)) {
+    register(attemptDir, proof);
+  }
   for (const artifact of pre.artifacts) register(attemptDir, artifact);
   for (const input of pre.frozenInputs) register(root, input);
 };
@@ -175,6 +149,35 @@ export const verifyReceiptData = (
   if (commitTree !== pre.sourceTree) {
     throw new EvidenceError("receipt", "sourceTree/commit mismatch");
   }
+  if (
+    pre.sourceBase !== undefined &&
+    git(root, ["rev-parse", `${final.commitId}^`]) !== pre.sourceBase
+  ) {
+    throw new EvidenceError(
+      "receipt",
+      "amended commit parent differs from sourceBase",
+    );
+  }
+  if (pre.sourceBase !== undefined) {
+    const committed = git(root, [
+      "diff",
+      "--name-only",
+      "--diff-filter=ACDMRTUXB",
+      pre.sourceBase,
+      final.commitId,
+    ])
+      .split("\n")
+      .filter((path) => path.length > 0)
+      .sort();
+    if (
+      canonicalJson(committed) !== canonicalJson([...pre.ownedFiles].sort())
+    ) {
+      throw new EvidenceError(
+        "receipt",
+        "owned files differ from amended parent diff",
+      );
+    }
+  }
   planDescriptor(root, pre.plan);
   if (fileProof(root, `.omo/plans/${pre.plan}.md`).sha256 !== pre.planSha256) {
     throw new EvidenceError(
@@ -184,11 +187,12 @@ export const verifyReceiptData = (
   }
   const commitAtUtc = git(root, ["show", "-s", "--format=%cI", final.commitId]);
   verifyTimestamps(pre, final, commitAtUtc);
-  verifyTaskCommands(pre);
+  verifyTaskReceipt(attemptDir, pre);
   verifyUniqueProofs(root, attemptDir, pre);
   verifyCaches(pre);
   assertCommittedSource(root, {
     sourceTree: pre.sourceTree,
+    ...(pre.sourceBase === undefined ? {} : { sourceBase: pre.sourceBase }),
     ownedFiles: pre.ownedFiles,
     dirtyExclusions: pre.dirtyExclusions,
   });
