@@ -2,7 +2,12 @@
   "name": "@canvas/config",
   "private": true,
   "type": "module",
+  "exports": "./src/index.ts",
   "scripts": {
     "build": "\"$BUN_EXE\" --version && \"$BUN_EXE\" build src/index.ts --outdir dist"
+  },
+  "dependencies": {
+    "@canvas/contracts": "workspace:*",
+    "zod": "4.4.3"
   }
 }

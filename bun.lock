@@ -62,9 +62,16 @@
     },
     "packages/config": {
       "name": "@canvas/config",
+      "dependencies": {
+        "@canvas/contracts": "workspace:*",
+        "zod": "4.4.3",
+      },
     },
     "packages/contracts": {
       "name": "@canvas/contracts",
+      "dependencies": {
+        "zod": "4.4.3",
+      },
     },
     "packages/db": {
       "name": "@canvas/db",

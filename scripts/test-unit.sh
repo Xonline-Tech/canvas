@@ -1,0 +1,37 @@
+#!/bin/sh
+set -eu
+
+timeout=120000
+contracts=false
+config=false
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --filter)
+      [ "$#" -ge 2 ] || { printf '%s\n' 'missing --filter value' >&2; exit 2; }
+      case "$2" in
+        @canvas/contracts) contracts=true ;;
+        @canvas/config) config=true ;;
+        *) printf 'unsupported unit package filter: %s\n' "$2" >&2; exit 2 ;;
+      esac
+      shift 2
+      ;;
+    *)
+      printf 'unsupported test:unit argument: %s\n' "$1" >&2
+      exit 2
+      ;;
+  esac
+done
+
+if [ "$contracts" = false ] && [ "$config" = false ]; then
+  exec bun test --timeout "$timeout" tests/unit
+fi
+
+set --
+if [ "$contracts" = true ]; then
+  set -- "$@" tests/unit/contracts.test.ts tests/unit/contracts-remediation.test.ts
+fi
+if [ "$config" = true ]; then
+  set -- "$@" tests/unit/config.test.ts tests/unit/config-remediation.test.ts tests/unit/config-env-audit.test.ts
+fi
+exec bun test --timeout "$timeout" "$@"
