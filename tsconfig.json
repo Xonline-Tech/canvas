@@ -18,6 +18,7 @@
     { "path": "packages/canvas-renderer" },
     { "path": "packages/canvas-sdk" },
     { "path": "packages/template-dsl" },
-    { "path": "packages/testkit" }
+    { "path": "packages/testkit" },
+    { "path": "deploy/runtime" }
   ]
 }

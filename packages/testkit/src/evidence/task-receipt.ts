@@ -1,4 +1,5 @@
 import { EvidenceError } from "./errors";
+import { verifyTask6FailingFirstTime } from "./failing-first-time";
 import type { FileProof } from "./files";
 import { canonicalJson } from "./hash";
 import { readContainedText } from "./paths";
@@ -24,6 +25,26 @@ export const task3Argv = [
   ["bun", "run", "build"],
   ["bun", "run", "check"],
 ] as const;
+export const task6Argv = [
+  ["bun", "run", "plan:lint"],
+  ["bun", "run", "evidence:verify", "--", "--fixtures"],
+  ["bun", "run", "compose:validate"],
+  ["bun", "run", "test:integration", "--filter", "compose-smoke"],
+  ["bun", "run", "check"],
+  ["bun", "run", "test:unit"],
+  ["bun", "run", "build"],
+  ["bun", "run", "check"],
+] as const;
+const task6FailingArgv = [
+  "bun",
+  "test",
+  "--timeout",
+  "120000",
+  "tests/unit/deploy-compose-contract.test.ts",
+  "tests/unit/deploy-runtime-contract.test.ts",
+  "tests/unit/deploy-legal-contract.test.ts",
+  "tests/unit/evidence-task6.test.ts",
+] as const;
 const task55Argv = [
   ["bun", "run", "third-party:verify"],
   ["bun", "run", "test:unit"],
@@ -43,7 +64,7 @@ const task55FailingArgv = [
 const verifyArgv = (
   pre: PreReceipt,
   expected: readonly (readonly string[])[],
-  task: 3 | 55 | 74,
+  task: 3 | 6 | 55 | 74,
 ): void => {
   const actual = pre.commands.map((command) => command.argv);
   if (canonicalJson(actual) !== canonicalJson(expected)) {
@@ -57,7 +78,7 @@ const verifyArgv = (
 const verifyFailingFirst = (
   attemptDir: string,
   pre: PreReceipt,
-  task: 3 | 55,
+  task: 3 | 6,
 ): void => {
   const command = pre.failingFirstCommand;
   if (command === undefined) {
@@ -92,6 +113,29 @@ const verifyFailingFirst = (
       "receipt",
       `Task ${task} failing-first artifact drifted`,
     );
+  }
+};
+
+const verifyTask6 = (attemptDir: string, pre: PreReceipt): void => {
+  verifyArgv(pre, task6Argv, 6);
+  verifyFailingFirst(attemptDir, pre, 6);
+  verifyTask6FailingFirstTime(pre);
+  if (
+    pre.failingFirstCommand === undefined ||
+    canonicalJson(pre.failingFirstCommand.argv) !==
+      canonicalJson(task6FailingArgv)
+  ) {
+    throw new EvidenceError(
+      "receipt",
+      "Task 6 failing-first argv is not exact",
+    );
+  }
+  const compose = pre.composeEvidence;
+  if (compose === undefined) {
+    throw new EvidenceError("receipt", "Task 6 Compose evidence is missing");
+  }
+  if (canonicalJson(compose.baseline) !== canonicalJson(compose.final)) {
+    throw new EvidenceError("receipt", "Task 6 Docker baseline drifted");
   }
 };
 
@@ -185,10 +229,16 @@ export const verifyTaskReceipt = (
   }
   if (pre.task === 74) verifyArgv(pre, task74Argv, 74);
   if (pre.task === 3) verifyTask3(attemptDir, pre);
+  if (pre.task === 6) verifyTask6(attemptDir, pre);
   if (pre.task === 55) verifyTask55(attemptDir, pre);
 };
 
-export const taskReceiptProofs = (pre: PreReceipt): readonly FileProof[] =>
-  (pre.task === 3 || pre.task === 55) && pre.failingFirstCommand !== undefined
+export const taskReceiptProofs = (pre: PreReceipt): readonly FileProof[] => [
+  ...((pre.task === 3 || pre.task === 6 || pre.task === 55) &&
+  pre.failingFirstCommand !== undefined
     ? [pre.failingFirstCommand.log]
-    : [];
+    : []),
+  ...(pre.task === 6 && pre.composeEvidence !== undefined
+    ? [pre.composeEvidence.cleanupArtifact]
+    : []),
+];

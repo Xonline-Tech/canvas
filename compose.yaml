@@ -1,0 +1,369 @@
+services:
+  caddy:
+    profiles: [bundled-s3, external-s3]
+    image: caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    labels: &task_labels
+      com.canvas.owner: task6-compose
+      com.canvas.task: "6"
+      com.canvas.fixture: ${CANVAS_FIXTURE_LABEL:-deployment}
+      com.canvas.pid: ${CANVAS_FIXTURE_PID:-0}
+    user: "65532:65532"
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+    ports:
+      - "${CANVAS_HTTP_BIND:-127.0.0.1}:${CANVAS_HTTP_PORT:-8080}:8080"
+    volumes:
+      - type: bind
+        source: ./deploy/caddy/Caddyfile
+        target: /etc/caddy/Caddyfile
+        read_only: true
+    depends_on:
+      web: { condition: service_healthy }
+      api: { condition: service_healthy }
+      collab: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:8080/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    read_only: true
+    tmpfs:
+      - /config:rw,noexec,nosuid,nodev,size=8m,uid=65532,gid=65532
+      - /data:rw,noexec,nosuid,nodev,size=8m,uid=65532,gid=65532
+      - /tmp:rw,noexec,nosuid,nodev,size=8m,uid=65532,gid=65532
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    init: true
+    stop_grace_period: 15s
+    cpus: 0.50
+    mem_limit: 128m
+    pids_limit: 64
+    restart: unless-stopped
+    networks: [edge]
+
+  web:
+    profiles: [bundled-s3, external-s3]
+    image: canvas-app:${SOURCE_REVISION:?SOURCE_REVISION is required}
+    labels: *task_labels
+    user: "${CANVAS_RUNTIME_UID:-10001}:${CANVAS_RUNTIME_GID:-10001}"
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SOURCE_URL: ${SOURCE_URL:?SOURCE_URL is required}
+        SOURCE_REVISION: ${SOURCE_REVISION:?SOURCE_REVISION is required}
+    environment: &app_environment
+      CANVAS_ROLE: web
+      PORT: "8080"
+      NODE_ENV: ${NODE_ENV:-production}
+      DRAIN_TIMEOUT_MS: "10000"
+      DEPENDENCY_TIMEOUT_MS: "1000"
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      VALKEY_HOST: valkey
+      VALKEY_PORT: "6379"
+      STORAGE_ENDPOINT: ${STORAGE_ENDPOINT:?STORAGE_ENDPOINT is required}
+      STORAGE_ACCESS_KEY_ID_FILE: /run/secrets/storage_access_key_id
+      STORAGE_SECRET_ACCESS_KEY_FILE: /run/secrets/storage_secret_access_key
+      MASTER_KEY_FILE: /run/secrets/master_key
+      SESSION_SECRET_FILE: /run/secrets/session_secret
+      TEST_WORK_ENABLED: ${TEST_WORK_ENABLED:-0}
+    secrets: &app_secrets
+      - { source: postgres_password, target: postgres_password, mode: 0400 }
+      - { source: storage_access_key_id, target: storage_access_key_id, mode: 0400 }
+      - { source: storage_secret_access_key, target: storage_secret_access_key, mode: 0400 }
+      - { source: master_key, target: master_key, mode: 0400 }
+      - { source: session_secret, target: session_secret, mode: 0400 }
+    depends_on:
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('node:http').get('http://127.0.0.1:8080/health/ready',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=16m,uid=10001,gid=10001"]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    init: true
+    stop_grace_period: 15s
+    cpus: 1.00
+    mem_limit: 256m
+    pids_limit: 128
+    restart: unless-stopped
+    networks: [edge, dependencies]
+
+  api:
+    profiles: [bundled-s3, external-s3]
+    image: canvas-app:${SOURCE_REVISION:?SOURCE_REVISION is required}
+    labels: *task_labels
+    user: "${CANVAS_RUNTIME_UID:-10001}:${CANVAS_RUNTIME_GID:-10001}"
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SOURCE_URL: ${SOURCE_URL:?SOURCE_URL is required}
+        SOURCE_REVISION: ${SOURCE_REVISION:?SOURCE_REVISION is required}
+    environment:
+      <<: *app_environment
+      CANVAS_ROLE: api
+    secrets: *app_secrets
+    depends_on:
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('node:http').get('http://127.0.0.1:8080/health/ready',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=16m,uid=10001,gid=10001"]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    init: true
+    stop_grace_period: 15s
+    cpus: 1.00
+    mem_limit: 256m
+    pids_limit: 128
+    restart: unless-stopped
+    networks: [edge, dependencies]
+
+  collab:
+    profiles: [bundled-s3, external-s3]
+    image: canvas-app:${SOURCE_REVISION:?SOURCE_REVISION is required}
+    labels: *task_labels
+    user: "${CANVAS_RUNTIME_UID:-10001}:${CANVAS_RUNTIME_GID:-10001}"
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SOURCE_URL: ${SOURCE_URL:?SOURCE_URL is required}
+        SOURCE_REVISION: ${SOURCE_REVISION:?SOURCE_REVISION is required}
+    environment:
+      <<: *app_environment
+      CANVAS_ROLE: collab
+    secrets: *app_secrets
+    depends_on:
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('node:http').get('http://127.0.0.1:8080/health/ready',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=16m,uid=10001,gid=10001"]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    init: true
+    stop_grace_period: 15s
+    cpus: 1.00
+    mem_limit: 256m
+    pids_limit: 128
+    restart: unless-stopped
+    networks: [edge, dependencies]
+
+  worker:
+    profiles: [bundled-s3, external-s3]
+    image: canvas-app:${SOURCE_REVISION:?SOURCE_REVISION is required}
+    labels: *task_labels
+    user: "${CANVAS_RUNTIME_UID:-10001}:${CANVAS_RUNTIME_GID:-10001}"
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SOURCE_URL: ${SOURCE_URL:?SOURCE_URL is required}
+        SOURCE_REVISION: ${SOURCE_REVISION:?SOURCE_REVISION is required}
+    environment:
+      <<: *app_environment
+      CANVAS_ROLE: worker
+    secrets: *app_secrets
+    depends_on:
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('node:http').get('http://127.0.0.1:8080/health/ready',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=16m,uid=10001,gid=10001"]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    init: true
+    stop_grace_period: 15s
+    cpus: 1.00
+    mem_limit: 256m
+    pids_limit: 128
+    restart: unless-stopped
+    networks: [dependencies]
+
+  postgres:
+    profiles: [bundled-s3, external-s3]
+    image: postgres:17-bookworm@sha256:84560e3b9c6874893fc4e2854f5dc3e7c1a37bc9d1dfd7a8c641310ae22ba5ad
+    labels: *task_labels
+    environment:
+      POSTGRES_DB: canvas
+      POSTGRES_USER: canvas
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_INITDB_ARGS: --data-checksums
+    secrets:
+      - { source: postgres_password, target: postgres_password, mode: 0400 }
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    read_only: true
+    tmpfs:
+      - /run/postgresql:rw,noexec,nosuid,nodev,size=16m,uid=999,gid=999
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,uid=999,gid=999
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, KILL, SETGID, SETUID]
+    init: true
+    stop_grace_period: 30s
+    cpus: 1.50
+    mem_limit: 512m
+    pids_limit: 128
+    restart: unless-stopped
+    networks: [dependencies]
+
+  valkey:
+    profiles: [bundled-s3, external-s3]
+    image: valkey/valkey:8-bookworm@sha256:fea8b3e67b15729d4bb70589eb03367bab9ad1ee89c876f54327fc7c6e618571
+    labels: *task_labels
+    user: "999:999"
+    command: ["valkey-server", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=8m,uid=999,gid=999"]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    init: true
+    stop_grace_period: 20s
+    cpus: 1.00
+    mem_limit: 256m
+    pids_limit: 64
+    restart: unless-stopped
+    networks: [dependencies]
+
+  minio:
+    profiles: [bundled-s3]
+    image: minio/minio:RELEASE.2025-07-23T15-54-02Z@sha256:d249d1fb6966de4d8ad26c04754b545205ff15a62e4fd19ebd0f26fa5baacbc0
+    labels: *task_labels
+    user: "1000:1000"
+    command: ["server", "/data"]
+    environment:
+      MINIO_ROOT_USER_FILE: /run/secrets/minio_storage_access_key_id
+      MINIO_ROOT_PASSWORD_FILE: /run/secrets/minio_storage_secret_access_key
+    secrets:
+      - { source: minio_storage_access_key_id, target: minio_storage_access_key_id, mode: 0400 }
+      - { source: minio_storage_secret_access_key, target: minio_storage_secret_access_key, mode: 0400 }
+    volumes:
+      - minio-data:/data
+    depends_on:
+      minio-init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/minio/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=16m,uid=1000,gid=1000"]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    init: true
+    stop_grace_period: 20s
+    cpus: 1.00
+    mem_limit: 512m
+    pids_limit: 128
+    restart: unless-stopped
+    networks: [dependencies]
+
+  minio-init:
+    profiles: [bundled-s3]
+    image: canvas-app:${SOURCE_REVISION:?SOURCE_REVISION is required}
+    labels: *task_labels
+    user: "0:0"
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SOURCE_URL: ${SOURCE_URL:?SOURCE_URL is required}
+        SOURCE_REVISION: ${SOURCE_REVISION:?SOURCE_REVISION is required}
+    command: ["chown", "-R", "1000:1000", "/data"]
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "true"]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=8m,uid=0,gid=0"]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    init: true
+    stop_grace_period: 10s
+    cpus: 0.25
+    mem_limit: 64m
+    pids_limit: 32
+    restart: "no"
+    networks: [dependencies]
+
+networks:
+  edge:
+    labels:
+      com.canvas.owner: task6-compose
+      com.canvas.task: "6"
+      com.canvas.fixture: ${CANVAS_FIXTURE_LABEL:-deployment}
+      com.canvas.pid: ${CANVAS_FIXTURE_PID:-0}
+  dependencies:
+    internal: true
+    labels:
+      com.canvas.owner: task6-compose
+      com.canvas.task: "6"
+      com.canvas.fixture: ${CANVAS_FIXTURE_LABEL:-deployment}
+      com.canvas.pid: ${CANVAS_FIXTURE_PID:-0}
+
+volumes:
+  postgres-data:
+    labels: { com.canvas.owner: task6-compose, com.canvas.task: "6", com.canvas.fixture: "${CANVAS_FIXTURE_LABEL:-deployment}", com.canvas.pid: "${CANVAS_FIXTURE_PID:-0}" }
+  valkey-data:
+    labels: { com.canvas.owner: task6-compose, com.canvas.task: "6", com.canvas.fixture: "${CANVAS_FIXTURE_LABEL:-deployment}", com.canvas.pid: "${CANVAS_FIXTURE_PID:-0}" }
+  minio-data:
+    labels: { com.canvas.owner: task6-compose, com.canvas.task: "6", com.canvas.fixture: "${CANVAS_FIXTURE_LABEL:-deployment}", com.canvas.pid: "${CANVAS_FIXTURE_PID:-0}" }
+
+secrets:
+  postgres_password:
+    file: ${POSTGRES_PASSWORD_FILE:?POSTGRES_PASSWORD_FILE is required}
+  storage_access_key_id:
+    file: ${STORAGE_ACCESS_KEY_ID_FILE:?STORAGE_ACCESS_KEY_ID_FILE is required}
+  storage_secret_access_key:
+    file: ${STORAGE_SECRET_ACCESS_KEY_FILE:?STORAGE_SECRET_ACCESS_KEY_FILE is required}
+  master_key:
+    file: ${MASTER_KEY_FILE:?MASTER_KEY_FILE is required}
+  session_secret:
+    file: ${SESSION_SECRET_FILE:?SESSION_SECRET_FILE is required}
+  minio_storage_access_key_id:
+    file: ${MINIO_STORAGE_ACCESS_KEY_ID_FILE:?MINIO_STORAGE_ACCESS_KEY_ID_FILE is required}
+  minio_storage_secret_access_key:
+    file: ${MINIO_STORAGE_SECRET_ACCESS_KEY_FILE:?MINIO_STORAGE_SECRET_ACCESS_KEY_FILE is required}

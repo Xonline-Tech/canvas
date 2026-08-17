@@ -1,0 +1,5 @@
+{
+  "name": "@canvas/operational-runtime",
+  "private": true,
+  "type": "module"
+}

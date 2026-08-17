@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 
 const root = resolve(import.meta.dir, "../..");
 const allowedRuntimeReaders = [
+  "deploy/runtime/src/config.ts",
   "packages/config/src/server.ts",
   "packages/testkit/src/evidence/fixture-lifecycle-cases.ts",
   "packages/testkit/src/evidence/fresh.ts",
@@ -12,6 +13,7 @@ const allowedRuntimeReaders = [
   "packages/testkit/src/postgres.ts",
   "scripts/third-party/git-runtime.ts",
   "tests/unit/config-env-audit.test.ts",
+  "tests/unit/deploy-runtime-contract.test.ts",
   "tests/unit/third-party-security.test.ts",
   "tests/unit/third-party-lifecycle.test.ts",
   "tests/unit/tooling.test.ts",

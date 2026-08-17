@@ -10,6 +10,7 @@
     "check": "bunx biome check . && bunx tsc -b --pretty false && bunx tsc -p scripts/tsconfig.json --noEmit --pretty false",
     "db:generate": "drizzle-kit generate --config packages/db/drizzle.config.ts --name schema_version",
     "db:migrate:test": "sh scripts/test-integration.sh --filter @canvas/db --migrations-only",
+    "compose:validate": "bun scripts/compose-validate.ts",
     "plan:lint": "bun scripts/plan-lint.ts",
     "evidence:verify": "bun scripts/evidence.ts verify",
     "evidence:finalize": "bun scripts/evidence.ts finalize",

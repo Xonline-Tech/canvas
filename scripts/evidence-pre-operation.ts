@@ -14,7 +14,10 @@ import {
   buildPreReceipt,
   parseCommandJson,
 } from "../packages/testkit/src/evidence/receipt";
-import { databaseEvidenceSchema } from "../packages/testkit/src/evidence/receipt-types";
+import {
+  composeEvidenceSchema,
+  databaseEvidenceSchema,
+} from "../packages/testkit/src/evidence/receipt-types";
 import {
   cleanupRuntimeLease,
   createRuntimeLease,
@@ -106,6 +109,13 @@ export const runPreOperation = (
         : {
             databaseEvidence: databaseEvidenceSchema.parse(
               JSON.parse(cliOption(arguments_, "--database-evidence") ?? ""),
+            ),
+          }),
+      ...(cliOption(arguments_, "--compose-evidence") === undefined
+        ? {}
+        : {
+            composeEvidence: composeEvidenceSchema.parse(
+              JSON.parse(cliOption(arguments_, "--compose-evidence") ?? ""),
             ),
           }),
     });

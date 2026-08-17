@@ -7,6 +7,7 @@ RYUK_CONTAINER_IMAGE='testcontainers/ryuk:0.12.0@sha256:dd3f023a6ed7015b3f95a49c
 export RYUK_CONTAINER_IMAGE TASK3_DOCKER_LIFECYCLE TESTCONTAINERS_RYUK_DISABLED
 
 database=false
+compose_smoke=false
 migrations_only=false
 
 while [ "$#" -gt 0 ]; do
@@ -15,6 +16,7 @@ while [ "$#" -gt 0 ]; do
       [ "$#" -ge 2 ] || { printf '%s\n' 'missing --filter value' >&2; exit 2; }
       case "$2" in
         @canvas/db) database=true ;;
+        compose-smoke) compose_smoke=true ;;
         *) printf 'unsupported integration package filter: %s\n' "$2" >&2; exit 2 ;;
       esac
       shift 2
@@ -33,6 +35,10 @@ done
 if [ "$migrations_only" = true ] && [ "$database" = false ]; then
   printf '%s\n' '--migrations-only requires --filter @canvas/db' >&2
   exit 2
+fi
+
+if [ "$compose_smoke" = true ]; then
+  exec bun test --timeout 900000 tests/integration/compose-smoke.test.ts
 fi
 
 if [ "$migrations_only" = true ]; then

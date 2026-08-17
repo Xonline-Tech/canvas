@@ -45,6 +45,29 @@ export const databaseEvidenceSchema = z
   })
   .strict();
 
+const dockerSnapshotSchema = z
+  .object({
+    containers: z.array(z.string()),
+    images: z.array(z.string()),
+    networks: z.array(z.string()),
+    volumes: z.array(z.string()),
+  })
+  .strict();
+
+export const composeEvidenceSchema = z
+  .object({
+    dockerCli: z.literal("/usr/bin/docker"),
+    lifecycleMode: z.literal("explicit-label-reaper-v1"),
+    baseline: dockerSnapshotSchema,
+    final: dockerSnapshotSchema,
+    bundledProfile: z.literal("passed"),
+    externalS3Profile: z.literal("passed"),
+    cleanupArtifact: fileProofSchema,
+    repoDigests: z.array(z.string().includes("@sha256:")).min(5),
+    platforms: z.array(z.string().regex(/^linux\/(amd64|arm64)$/)).min(5),
+  })
+  .strict();
+
 export const commandEvidenceSchema = z
   .object({
     argv: z.array(z.string()).min(1),
@@ -104,6 +127,7 @@ export const preReceiptSchema = z
     failingFirst: artifactProofSchema,
     failingFirstCommand: failingFirstCommandSchema.optional(),
     databaseEvidence: databaseEvidenceSchema.optional(),
+    composeEvidence: composeEvidenceSchema.optional(),
     createdAtUtc: utcSchema,
   })
   .strict();
