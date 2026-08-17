@@ -13,6 +13,17 @@ const task74Argv = [
   ["bun", "run", "test:unit"],
   ["bun", "run", "build"],
 ] as const;
+export const task3Argv = [
+  ["bun", "run", "plan:lint"],
+  ["bun", "run", "evidence:verify", "--", "--fixtures"],
+  ["bun", "run", "db:generate"],
+  ["bun", "run", "db:migrate:test"],
+  ["bun", "run", "test:integration", "--filter", "@canvas/db"],
+  ["bun", "run", "check"],
+  ["bun", "run", "test:unit"],
+  ["bun", "run", "build"],
+  ["bun", "run", "check"],
+] as const;
 const task55Argv = [
   ["bun", "run", "third-party:verify"],
   ["bun", "run", "test:unit"],
@@ -32,13 +43,72 @@ const task55FailingArgv = [
 const verifyArgv = (
   pre: PreReceipt,
   expected: readonly (readonly string[])[],
-  task: 55 | 74,
+  task: 3 | 55 | 74,
 ): void => {
   const actual = pre.commands.map((command) => command.argv);
   if (canonicalJson(actual) !== canonicalJson(expected)) {
     throw new EvidenceError(
       "receipt",
       `Task ${task} mandatory argv sequence is not exact`,
+    );
+  }
+};
+
+const verifyFailingFirst = (
+  attemptDir: string,
+  pre: PreReceipt,
+  task: 3 | 55,
+): void => {
+  const command = pre.failingFirstCommand;
+  if (command === undefined) {
+    throw new EvidenceError(
+      "receipt",
+      `Task ${task} failing-first command is missing`,
+    );
+  }
+  if (
+    command.argv[0] !== "bun" ||
+    command.exitCode === 0 ||
+    command.bunVersion !== "1.2.21" ||
+    command.bunBinarySha256 !== BUN_BINARY_SHA256 ||
+    pre.tools.bunBinarySha256 !== BUN_BINARY_SHA256
+  ) {
+    throw new EvidenceError(
+      "receipt",
+      `Task ${task} failing-first runtime or result is invalid`,
+    );
+  }
+  const artifact = failingFirstCommandSchema.parse(
+    JSON.parse(
+      readContainedText(
+        attemptDir,
+        pre.failingFirst.path,
+        `Task${task} failing-first artifact`,
+      ),
+    ),
+  );
+  if (canonicalJson(artifact) !== canonicalJson(command)) {
+    throw new EvidenceError(
+      "receipt",
+      `Task ${task} failing-first artifact drifted`,
+    );
+  }
+};
+
+const verifyTask3 = (attemptDir: string, pre: PreReceipt): void => {
+  verifyArgv(pre, task3Argv, 3);
+  verifyFailingFirst(attemptDir, pre, 3);
+  if (pre.databaseEvidence === undefined) {
+    throw new EvidenceError("receipt", "Task 3 database evidence is missing");
+  }
+  if (
+    pre.databaseEvidence.lifecycleMode !== "explicit-label-reaper-v1" ||
+    pre.databaseEvidence.ryukDisabled !== true ||
+    pre.databaseEvidence.dockerCli !== "/usr/bin/docker"
+  ) {
+    throw new EvidenceError(
+      "receipt",
+      "Task 3 explicit Docker lifecycle evidence is missing",
     );
   }
 };
@@ -114,10 +184,11 @@ export const verifyTaskReceipt = (
     );
   }
   if (pre.task === 74) verifyArgv(pre, task74Argv, 74);
+  if (pre.task === 3) verifyTask3(attemptDir, pre);
   if (pre.task === 55) verifyTask55(attemptDir, pre);
 };
 
 export const taskReceiptProofs = (pre: PreReceipt): readonly FileProof[] =>
-  pre.task === 55 && pre.failingFirstCommand !== undefined
+  (pre.task === 3 || pre.task === 55) && pre.failingFirstCommand !== undefined
     ? [pre.failingFirstCommand.log]
     : [];

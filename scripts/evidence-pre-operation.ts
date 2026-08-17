@@ -1,6 +1,9 @@
 import { resolve } from "node:path";
 import { EvidenceError } from "../packages/testkit/src/evidence/errors";
-import { safeOutputPath } from "../packages/testkit/src/evidence/paths";
+import {
+  readContainedText,
+  safeOutputPath,
+} from "../packages/testkit/src/evidence/paths";
 import { taskIdSchema } from "../packages/testkit/src/evidence/plan-types";
 import {
   type PublicationArtifact,
@@ -11,6 +14,7 @@ import {
   buildPreReceipt,
   parseCommandJson,
 } from "../packages/testkit/src/evidence/receipt";
+import { databaseEvidenceSchema } from "../packages/testkit/src/evidence/receipt-types";
 import {
   cleanupRuntimeLease,
   createRuntimeLease,
@@ -51,9 +55,24 @@ export const runPreOperation = (
   let operationError: unknown;
   let cleanupError: unknown;
   try {
+    const ownedFile = cliOption(arguments_, "--owned-file");
+    const owned =
+      ownedFile === undefined
+        ? values(arguments_, "--owned")
+        : readContainedText(root, ownedFile, "owned file list")
+            .split(/\r?\n/)
+            .filter((path) => path.length > 0);
+    const commandFile = cliOption(arguments_, "--command-json-file");
+    const commandJson =
+      commandFile === undefined
+        ? values(arguments_, "--command-json").map(parseCommandJson)
+        : readContainedText(root, commandFile, "command list")
+            .split(/\r?\n/)
+            .filter((value) => value.length > 0)
+            .map(parseCommandJson);
     const source = prepareSource(
       root,
-      values(arguments_, "--owned"),
+      owned,
       cliOption(arguments_, "--source-base"),
     );
     lease = createRuntimeLease(root, taskRuntimeRoot);
@@ -64,7 +83,7 @@ export const runPreOperation = (
       sourceTree: source.sourceTree,
       attemptDir: stagingDir,
       attemptId,
-      commands: values(arguments_, "--command-json").map(parseCommandJson),
+      commands: commandJson,
       taskStartedAtUtc,
       ...(cliOption(arguments_, "--timeout-ms") === undefined
         ? {}
@@ -82,6 +101,13 @@ export const runPreOperation = (
       commands,
       failingFirstPath: cliRequired(arguments_, "--failing-first"),
       artifactPaths: values(arguments_, "--artifact"),
+      ...(cliOption(arguments_, "--database-evidence") === undefined
+        ? {}
+        : {
+            databaseEvidence: databaseEvidenceSchema.parse(
+              JSON.parse(cliOption(arguments_, "--database-evidence") ?? ""),
+            ),
+          }),
     });
     publication = {
       receipt,

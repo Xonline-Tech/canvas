@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "migrationsSchema": "public",
+  "migrationsTable": "__drizzle_migrations",
+  "journalSha256": "28ff334f3c5bb4907935aef6686fe37c500b23310133cf0f52279a3fb880b9a5",
+  "migrations": [
+    {
+      "index": 0,
+      "tag": "0000_schema_version",
+      "sqlFile": "0000_schema_version.sql",
+      "sqlSha256": "5e5fd84bc5eee397362184feaebc2ca83118eeb8dbfc46bb96aa54687587b82a",
+      "snapshotFile": "meta/0000_snapshot.json",
+      "snapshotSha256": "7154f7ef2dabca8abbfcb0e534639161c10c3b13a806224c119665526dee81fd",
+      "createdAt": 1786940224479,
+      "migrationId": "018f22e2-7c4f-7ccf-b8f2-f31d5c8498f4",
+      "version": 1,
+      "minimumReaderVersion": 1
+    },
+    {
+      "index": 1,
+      "tag": "0001_schema_head",
+      "sqlFile": "0001_schema_head.sql",
+      "sqlSha256": "60c8b9ac837fba7622b01ed2a8c24d2ed681d8337fe9e5ea53a7632c959f5886",
+      "snapshotFile": "meta/0001_snapshot.json",
+      "snapshotSha256": "c161783dc040a8a9569ef5200e98144a5ab02f47b0ea75f92245450f6a2f682c",
+      "createdAt": 1786940224480,
+      "migrationId": "018f22e2-7c4f-7ccf-9abc-f31d5c8498f4",
+      "version": 2,
+      "minimumReaderVersion": 1
+    }
+  ]
+}

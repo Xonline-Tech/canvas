@@ -27,6 +27,7 @@ export type PreReceiptOptions = {
   readonly commands: PreReceipt["commands"];
   readonly failingFirstPath: string;
   readonly artifactPaths: readonly string[];
+  readonly databaseEvidence?: PreReceipt["databaseEvidence"];
 };
 
 const version = (
@@ -73,7 +74,7 @@ export const buildPreReceipt = (options: PreReceiptOptions): PreReceipt => {
     options.failingFirstPath,
   );
   const failingFirstCommand =
-    options.task === 55
+    options.task === 55 || options.task === 3
       ? failingFirstCommandSchema.parse(
           JSON.parse(
             readContainedText(
@@ -143,6 +144,9 @@ export const buildPreReceipt = (options: PreReceiptOptions): PreReceipt => {
     ),
     failingFirst,
     ...(failingFirstCommand === undefined ? {} : { failingFirstCommand }),
+    ...(options.databaseEvidence === undefined
+      ? {}
+      : { databaseEvidence: options.databaseEvidence }),
     createdAtUtc,
   });
 };

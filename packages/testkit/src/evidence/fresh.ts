@@ -61,10 +61,16 @@ export const runFresh = (options: FreshOptions): CommandEvidence => {
   const { PATH: inheritedPath = "" } = process.env;
   const commandOptions = {
     env: {
+      BUN_EXE: resolve(verifiedBunDirectory, "bun"),
       BUN_INSTALL_CACHE_DIR: parsedCaches.bun,
       TURBO_CACHE_DIR: parsedCaches.turbo,
       PLAYWRIGHT_BROWSERS_PATH: parsedCaches.browser,
       TEST_CACHE_DIR: parsedCaches.test,
+      TESTCONTAINERS_RYUK_DISABLED: "true",
+      TESTCONTAINERS_REUSE_ENABLE: "false",
+      TASK3_DOCKER_LIFECYCLE: "explicit-label-reaper-v1",
+      RYUK_CONTAINER_IMAGE:
+        "testcontainers/ryuk:0.12.0@sha256:dd3f023a6ed7015b3f95a49ccd65a2daf0c56e681422c12952b19a810dfa6298",
       TURBO_FORCE: "true",
       TURBO_TOKEN: "",
       TURBO_TEAM: "",

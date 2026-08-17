@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "plan": "ai-infinite-canvas-platform",
-  "planSha256": "24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30",
+  "planSha256": "74186833ca52e296cc7bbb39f40682e0f635282b3cca12f5ccb29a2c44b64551",
   "rules": [
     "all-except-1-74-depend-on-74",
     "vendor-reference-except-55-depend-on-55"

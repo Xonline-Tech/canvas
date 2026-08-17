@@ -1,0 +1,85 @@
+{
+  "id": "57318fcb-cc7d-4fa7-a111-316c7d9afd8c",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.canvas_schema_version": {
+      "name": "canvas_schema_version",
+      "schema": "",
+      "columns": {
+        "singleton_id": {
+          "name": "singleton_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "default": 1
+        },
+        "migration_id": {
+          "name": "migration_id",
+          "type": "varchar(36)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "minimum_reader_version": {
+          "name": "minimum_reader_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "canvas_schema_version_singleton": {
+          "name": "canvas_schema_version_singleton",
+          "value": "\"canvas_schema_version\".\"singleton_id\" = 1"
+        },
+        "canvas_schema_version_uuid_v7": {
+          "name": "canvas_schema_version_uuid_v7",
+          "value": "\"canvas_schema_version\".\"migration_id\"::text ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'\n    and substring(\"canvas_schema_version\".\"migration_id\"::text from 15 for 1) = '7'\n    and substring(\"canvas_schema_version\".\"migration_id\"::text from 20 for 1) ~ '^[89ab]$'"
+        },
+        "canvas_schema_version_positive": {
+          "name": "canvas_schema_version_positive",
+          "value": "\"canvas_schema_version\".\"version\" > 0"
+        },
+        "canvas_schema_reader_version_positive": {
+          "name": "canvas_schema_reader_version_positive",
+          "value": "\"canvas_schema_version\".\"minimum_reader_version\" > 0"
+        },
+        "canvas_schema_reader_not_ahead": {
+          "name": "canvas_schema_reader_not_ahead",
+          "value": "\"canvas_schema_version\".\"minimum_reader_version\" <= \"canvas_schema_version\".\"version\""
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

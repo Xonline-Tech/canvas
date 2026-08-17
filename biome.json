@@ -18,6 +18,10 @@
     {
       "includes": ["planning/*.json"],
       "formatter": { "enabled": false }
+    },
+    {
+      "includes": ["packages/db/drizzle.config.ts"],
+      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
     }
   ],
   "files": {

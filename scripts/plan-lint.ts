@@ -18,6 +18,7 @@ import { legacyTaskOneSchema } from "../packages/testkit/src/evidence/receipt-ty
 import {
   buildDag,
   parsePlan,
+  resolvePlanRevision,
   validateExecutionState,
 } from "../packages/testkit/src/index";
 
@@ -48,7 +49,8 @@ const main = (): void => {
   const legacy = legacyTaskOneSchema.parse(JSON.parse(legacyBytes));
   if (
     canonicalJson(legacy) !== legacyBytes ||
-    legacy.planSha256 !== plan.sha256 ||
+    resolvePlanRevision(root, legacy.plan, legacy.planSha256).sha256 !==
+      legacy.planSha256 ||
     git(root, ["show", "-s", "--format=%T", legacy.finalCommitId]) !==
       legacy.finalTree ||
     legacy.frozenInputs.some(

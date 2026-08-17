@@ -2,7 +2,12 @@
   "name": "@canvas/testkit",
   "private": true,
   "type": "module",
+  "exports": "./src/index.ts",
   "scripts": {
-    "build": "\"$BUN_EXE\" --version && \"$BUN_EXE\" build src/index.ts --outdir dist"
+    "build": "\"$BUN_EXE\" --version && \"$BUN_EXE\" build src/index.ts --outdir dist --target bun --packages external"
+  },
+  "dependencies": {
+    "@canvas/contracts": "workspace:*",
+    "testcontainers": "11.5.1"
   }
 }

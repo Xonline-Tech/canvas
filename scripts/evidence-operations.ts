@@ -91,6 +91,9 @@ export const runFreshSequence = (options: FreshSequence): CommandEvidence[] =>
     },
     (source) =>
       options.commands.map((argv, commandIndex) => {
+        process.stderr.write(
+          `[evidence:fresh] starting command ${commandIndex}: ${JSON.stringify(argv)}\n`,
+        );
         const evidence = runFresh({
           executionRoot: source.checkoutRoot,
           toolRoot: options.programRoot,
@@ -114,6 +117,9 @@ export const runFreshSequence = (options: FreshSequence): CommandEvidence[] =>
             `mandatory command ${commandIndex} failed: exit=${evidence.exitCode} timeout=${evidence.timedOut} signal=${evidence.signal ?? "none"}`,
           );
         }
+        process.stderr.write(
+          `[evidence:fresh] passed command ${commandIndex}\n`,
+        );
         return evidence;
       }),
   );

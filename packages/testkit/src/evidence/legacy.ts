@@ -3,6 +3,15 @@ import { join, relative, resolve } from "node:path";
 import { fileProof } from "./files";
 import { type LegacyTaskOne, legacyTaskOneSchema } from "./receipt-types";
 
+const HISTORICAL_PLAN_SHA256 =
+  "24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30";
+const TASK3_SNAPSHOT_PATHS = new Set([
+  "toolchain-resolution-inputs/npm/drizzle-kit.headers",
+  "toolchain-resolution-inputs/npm/drizzle-kit.json",
+  "toolchain-resolution-inputs/npm/postgres.headers",
+  "toolchain-resolution-inputs/npm/postgres.json",
+]);
+
 const collectFiles = (directory: string): readonly string[] =>
   readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);
@@ -22,8 +31,7 @@ export const buildLegacyTaskOne = (root: string): LegacyTaskOne =>
     exceptionTask: 1,
     reusable: false,
     plan: "ai-infinite-canvas-platform",
-    planSha256: fileProof(root, ".omo/plans/ai-infinite-canvas-platform.md")
-      .sha256,
+    planSha256: HISTORICAL_PLAN_SHA256,
     historicalStatus: ["BLOCKED", "PASSED_PENDING_COMMIT"],
     log: fileProof(
       root,
@@ -41,5 +49,7 @@ export const buildLegacyTaskOne = (root: string): LegacyTaskOne =>
       binarySha256:
         "42e85e0158591bb3d1a2039c3b265fff96d5bb7c09c50cf11dea67adf11759c0",
     },
-    frozenInputs: frozenInputPaths(root).map((path) => fileProof(root, path)),
+    frozenInputs: frozenInputPaths(root)
+      .filter((path) => !TASK3_SNAPSHOT_PATHS.has(path))
+      .map((path) => fileProof(root, path)),
   });

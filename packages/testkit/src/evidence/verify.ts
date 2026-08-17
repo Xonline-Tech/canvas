@@ -7,6 +7,7 @@ import { git } from "./git";
 import { canonicalJson } from "./hash";
 import { buildLegacyTaskOne } from "./legacy";
 import { planDescriptor } from "./paths";
+import { resolvePlanRevision } from "./plan-revision";
 import {
   type FinalReceipt,
   finalReceiptSchema,
@@ -179,12 +180,7 @@ export const verifyReceiptData = (
     }
   }
   planDescriptor(root, pre.plan);
-  if (fileProof(root, `.omo/plans/${pre.plan}.md`).sha256 !== pre.planSha256) {
-    throw new EvidenceError(
-      "plan",
-      "receipt plan SHA does not match descriptor",
-    );
-  }
+  resolvePlanRevision(root, pre.plan, pre.planSha256);
   const commitAtUtc = git(root, ["show", "-s", "--format=%cI", final.commitId]);
   verifyTimestamps(pre, final, commitAtUtc);
   verifyTaskReceipt(attemptDir, pre);
@@ -237,6 +233,7 @@ export const verifyReceipts = (options: VerifyOptions): void => {
 export const verifyLegacyTaskOne = (root: string, path: string): void => {
   fileProof(dirname(path), basename(path));
   const actual = legacyTaskOneSchema.parse(parseJson(path));
+  resolvePlanRevision(root, actual.plan, actual.planSha256);
   const expected = buildLegacyTaskOne(root);
   if (actual.exceptionTask !== 1 || actual.reusable) {
     throw new EvidenceError(

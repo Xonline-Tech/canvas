@@ -2,7 +2,14 @@
   "name": "@canvas/db",
   "private": true,
   "type": "module",
+  "exports": "./src/index.ts",
   "scripts": {
-    "build": "\"$BUN_EXE\" --version && \"$BUN_EXE\" build src/index.ts --outdir dist"
+    "build": "\"$BUN_EXE\" --version && \"$BUN_EXE\" build src/index.ts --outdir dist --target bun"
+  },
+  "dependencies": {
+    "@canvas/contracts": "workspace:*",
+    "drizzle-orm": "0.45.2",
+    "postgres": "3.4.9",
+    "zod": "4.4.3"
   }
 }

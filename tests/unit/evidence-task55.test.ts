@@ -31,6 +31,8 @@ const verifiedBun = resolve(
 );
 const bunSha =
   "42e85e0158591bb3d1a2039c3b265fff96d5bb7c09c50cf11dea67adf11759c0";
+const historicalPlanSha =
+  "24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30";
 const task55Argv = [
   ["bun", "run", "third-party:verify"],
   ["bun", "run", "test:unit"],
@@ -78,6 +80,7 @@ const createTask55Fixture = (): Task55Fixture => {
   const pre = preReceiptSchema.parse({
     ...fixture.pre,
     task: 55,
+    planSha256: historicalPlanSha,
     sourceBase: git(fixture.root, ["rev-parse", `${fixture.final.commitId}^`]),
     commands: fixture.pre.commands.map((evidence, index) => ({
       ...evidence,
@@ -182,15 +185,21 @@ test("evidence CLI rejects a mutated structured failing-first log", () => {
   rmSync(context.fixture.sandbox, { force: true, recursive: true });
 });
 
-test("v1 Task2 and Task74 receipts remain schema compatible", () => {
+test("v1 Task2 and Task74 receipts resolve the archived plan", () => {
   // Given
   const fixture = createEvidenceFixture(root);
+  const task74Pre = preReceiptSchema.parse({
+    ...fixture.pre,
+    planSha256: historicalPlanSha,
+  });
+  const task74Final = { ...fixture.final };
+  const task2Pre = preReceiptSchema.parse({ ...task74Pre, task: 2 });
+  const task2Final = { ...fixture.final, task: 2 };
 
   // When / Then
-  expect(() => preReceiptSchema.parse(fixture.pre)).not.toThrow();
-  const task2Pre = preReceiptSchema.parse({ ...fixture.pre, task: 2 });
-  const task2Final = { ...fixture.final, task: 2 };
-  expect(() => preReceiptSchema.parse(task2Pre)).not.toThrow();
+  expect(() =>
+    verifyReceiptData(fixture.root, fixture.attemptDir, task74Pre, task74Final),
+  ).not.toThrow();
   expect(() =>
     verifyReceiptData(fixture.root, fixture.attemptDir, task2Pre, task2Final),
   ).not.toThrow();

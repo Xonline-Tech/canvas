@@ -113,7 +113,7 @@ export const runSecurityReceiptCases = (program: FixtureProgram): number => {
             ...fixture.pre,
             planSha256: "0".repeat(64),
           }),
-        { code: "PLAN", message: "plan SHA does not match descriptor" },
+        { code: "PLAN", message: "plan revision is missing" },
       ),
     () =>
       rejectedReceipt(

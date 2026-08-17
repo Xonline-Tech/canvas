@@ -4,7 +4,7 @@ status: complete
 intent: clear
 review_required: false
 plan_path: .omo/plans/ai-infinite-canvas-platform.md
-plan_sha256: 24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30
+plan_sha256: 74186833ca52e296cc7bbb39f40682e0f635282b3cca12f5ccb29a2c44b64551
 review_round_id: har-20260815-006-8ed8ce1d
 round_status: cancelled_to_standard
 pending-action: execute .omo/plans/ai-infinite-canvas-platform.md with start-work
@@ -130,6 +130,7 @@ approach: 在空仓库初始化 Bun/Turborepo TypeScript monorepo，依法复用
 64. 默认保留策略优先保护创作历史：所有 live 引用及图片/视频成功历史永久保留；删除结果回收站30天，失败/迟到临时输出7天，任务元数据180天，审计365天，管理员可调整。
 65. 第三方渠道强制 HTTPS；worker 在实际提交前即时生成默认15分钟的媒体签名 URL，模板最多申请2小时，所有重定向逐跳重新执行域名、DNS 与地址策略。
 66. 执行环境为无 AVX 的 Westmere 级 KVM vCPU；固定 Bun 1.2.21 标准构建在已验证字节的 AVX 指令处 SIGILL。用户明确批准改用同版本官方 `bun-linux-x64-baseline.zip`，固定 SHA-256 `b7bf4b53a57c8dc3d1589222ce0a2af90210f720d2a8a79512a3e601b793590a`；当前 CPU 满足其 SSE4.2 最低要求，不允许改用主机 Bun。
+67. 用户明确批准 Task 3 增补官方 `postgres@3.4.9` 与 `drizzle-kit@0.31.5`，保持与现有 `drizzle-orm@0.45.2` 兼容；生产继续使用 Node 24 LTS 以维持生态兼容性，运行时采用 `drizzle-orm/postgres-js`，迁移专用客户端固定 `max=1`。Docker 初始延期后已用于真实验收；因标准 Ryuk 启动在该执行环境中被独立 QA 证实不稳定，Task 3 测试进程明确采用进程级 `TESTCONTAINERS_RYUK_DISABLED=true`，并以 `/usr/bin/docker` 固定 argv、任务/所有者/PID 标签、启动时仅清理死亡所有者记录、信号处理与 `finally` 精确清理的显式 reaper 取代。禁止主机 PostgreSQL、模拟 Compose、全局 prune 或删除并发存活/无关 Docker 资源。
 
 ## Scope IN
 1. B/S 全栈平台、单组织账号体系、项目与成员权限；一个项目包含多个独立画布。
@@ -161,11 +162,12 @@ approach: full-scope architecture plan with TDD execution waves; no product impl
 next-action: execute the delivered standard-review plan with start-work
 
 ## High-accuracy review state
-phase: execution_amended_by_user_for_baseline_bun
+phase: execution_amended_by_user_for_task3_postgres_toolchain
 workspace_root: /home/code/Repository/github.com/Xonline-Tech/canvas
 runtime_home: null
 target: .omo/plans/ai-infinite-canvas-platform.md
-plan_sha256: 24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30
+plan_sha256: 74186833ca52e296cc7bbb39f40682e0f635282b3cca12f5ccb29a2c44b64551
+prior_review_plan_sha256: 24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30
 review_round_id: har-20260815-006-8ed8ce1d
 round_status: cancelled_to_standard
 completion_cas: status=in_flight + exact workspace/runtime/target/launch/round/digest/session receipt + live digest match + echoed binding
@@ -267,5 +269,11 @@ independent:
 - Runtime evidence confirmed the previously pinned standard Bun 1.2.21 executable traps on an AVX `vmovdqu ymm0` instruction while the KVM guest exposes Westmere/SSE4.2 without AVX/AVX2/xsave; archive corruption, loader, environment and seccomp were excluded.
 - User explicitly approved the official same-version baseline artifact and fixed SHA recorded in Decision 66; host Bun substitution remains forbidden.
 - Amended plan structural validation PASS: 149045 bytes, SHA-256 `24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30`; 83 tasks, DAG and 14 phases unchanged.
+
+### Execution amendment: Task 3 PostgreSQL toolchain
+- The user explicitly approved the exact official package additions and Docker deferral recorded in Decision 67.
+- Real-container QA later replaced nondeterministic Ryuk startup with the Decision 67 explicit label-scoped lifecycle; this changes test resource ownership mechanics only, not Task 3 database behavior or scheduling.
+- Previous plan SHA-256 `24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30` is archived at `planning/plan-revisions/24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30.md`; historical receipts resolve by that exact SHA while new receipts bind the current plan.
+- Current amended plan metadata: 149348 bytes, SHA-256 `74186833ca52e296cc7bbb39f40682e0f635282b3cca12f5ccb29a2c44b64551`; 83 tasks, dependencies and 14 phases unchanged.
 <!-- When exploration is exhausted and unknowns are answered, set status: awaiting-approval. -->
 <!-- That durable record is the loop guard: on a later turn read it and resume at the gate instead of re-running exploration. -->

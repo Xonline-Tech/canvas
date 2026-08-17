@@ -40,6 +40,7 @@ const at = (origin: number, offset: number): string =>
 
 const initializeRepository = (root: string, programRoot: string): void => {
   mkdirSync(resolve(root, ".omo/plans"), { recursive: true });
+  mkdirSync(resolve(root, "planning/plan-revisions"), { recursive: true });
   writeFileSync(resolve(root, ".gitignore"), ".omo/evidence/\n");
   writeFileSync(
     resolve(root, ".omo/plans/ai-infinite-canvas-platform.md"),
@@ -48,12 +49,27 @@ const initializeRepository = (root: string, programRoot: string): void => {
       "utf8",
     ),
   );
+  const historicalPlan =
+    "24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30.md";
+  writeFileSync(
+    resolve(root, "planning/plan-revisions", historicalPlan),
+    readFileSync(
+      resolve(programRoot, "planning/plan-revisions", historicalPlan),
+    ),
+  );
   writeFileSync(resolve(root, "frozen.input"), "frozen fixture input\n");
   writeFileSync(resolve(root, "owned.txt"), "owned baseline\n");
   git(root, ["init", "-q"]);
   git(root, ["config", "user.email", "fixture@example.invalid"]);
   git(root, ["config", "user.name", "Evidence Fixture"]);
-  git(root, ["add", ".gitignore", ".omo/plans", "frozen.input", "owned.txt"]);
+  git(root, [
+    "add",
+    ".gitignore",
+    ".omo/plans",
+    "planning/plan-revisions",
+    "frozen.input",
+    "owned.txt",
+  ]);
   git(root, ["commit", "-q", "-m", "baseline"]);
   writeFileSync(resolve(root, "owned.txt"), "owned tested tree\n");
   git(root, ["add", "owned.txt"]);

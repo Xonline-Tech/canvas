@@ -31,6 +31,20 @@ export const failingFirstCommandSchema = z
   .strict();
 export type FailingFirstCommand = z.infer<typeof failingFirstCommandSchema>;
 
+export const databaseEvidenceSchema = z
+  .object({
+    image: z.literal(
+      "postgres:17-bookworm@sha256:84560e3b9c6874893fc4e2854f5dc3e7c1a37bc9d1dfd7a8c641310ae22ba5ad",
+    ),
+    containerIds: z.array(z.string().regex(/^[a-f0-9]{12,64}$/)).min(1),
+    networkIds: z.array(z.string().min(1)),
+    volumeNames: z.array(z.string().min(1)),
+    lifecycleMode: z.literal("explicit-label-reaper-v1").optional(),
+    ryukDisabled: z.literal(true).optional(),
+    dockerCli: z.literal("/usr/bin/docker").optional(),
+  })
+  .strict();
+
 export const commandEvidenceSchema = z
   .object({
     argv: z.array(z.string()).min(1),
@@ -89,6 +103,7 @@ export const preReceiptSchema = z
     artifacts: z.array(artifactProofSchema),
     failingFirst: artifactProofSchema,
     failingFirstCommand: failingFirstCommandSchema.optional(),
+    databaseEvidence: databaseEvidenceSchema.optional(),
     createdAtUtc: utcSchema,
   })
   .strict();

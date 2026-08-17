@@ -9,6 +9,7 @@ const allowedRuntimeReaders = [
   "packages/testkit/src/evidence/fixture-lifecycle-cases.ts",
   "packages/testkit/src/evidence/fresh.ts",
   "packages/testkit/src/evidence/git.ts",
+  "packages/testkit/src/postgres.ts",
   "scripts/third-party/git-runtime.ts",
   "tests/unit/config-env-audit.test.ts",
   "tests/unit/third-party-security.test.ts",

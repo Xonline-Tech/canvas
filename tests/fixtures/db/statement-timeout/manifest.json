@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "migrationsSchema": "public",
+  "migrationsTable": "__drizzle_migrations",
+  "journalSha256": "aa5ce7f8fe7cd78e135e1b95636552a35f1570ca46141f309abaee69ef1aaed2",
+  "migrations": [
+    {
+      "index": 0,
+      "tag": "0000_timeout",
+      "sqlFile": "0000_timeout.sql",
+      "sqlSha256": "f8181664733273f7a642fe0b0cb84bd3b20d083c14117386f9d2f2cee7c4cce9",
+      "snapshotFile": "meta/0000_timeout_snapshot.json",
+      "snapshotSha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "createdAt": 0,
+      "migrationId": "018f22e2-7c4f-7ccf-b8f2-f31d5c8498f4",
+      "version": 1,
+      "minimumReaderVersion": 1
+    }
+  ]
+}
