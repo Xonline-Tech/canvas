@@ -1,0 +1,122 @@
+:root {
+  color: #31302e;
+  background: #fbfbfa;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #fbfbfa;
+}
+button,
+input {
+  font: inherit;
+}
+.setup-shell {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 48px 16px;
+}
+.setup-panel {
+  width: min(100%, 480px);
+  padding: 32px 24px;
+  background: #fff;
+  border: 1px solid #dedbd7;
+  border-radius: 8px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.02),
+    0 2px 7px rgba(0, 0, 0, 0.02),
+    0 4px 18px rgba(0, 0, 0, 0.04);
+}
+.eyebrow {
+  margin: 0 0 16px;
+  color: #615d59;
+  font-size: 14px;
+  font-weight: 600;
+}
+h1 {
+  margin: 0;
+  color: #31302e;
+  font-size: 36px;
+  line-height: 1.2;
+}
+.supporting {
+  margin: 12px 0 24px;
+  color: #615d59;
+}
+form {
+  display: grid;
+  gap: 8px;
+}
+label {
+  margin-top: 8px;
+  color: #31302e;
+  font-size: 14px;
+  font-weight: 600;
+}
+input {
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid #dedbd7;
+  border-radius: 4px;
+  color: #31302e;
+  background: #fff;
+}
+input:focus-visible,
+button:focus-visible {
+  outline: 3px solid #097fe8;
+  outline-offset: 2px;
+}
+button {
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border: 1px solid #0075de;
+  border-radius: 4px;
+  color: #fff;
+  background: #0075de;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    transform 150ms ease-out;
+}
+button:hover {
+  background: #005bab;
+}
+button:active {
+  transform: scale(0.98);
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.field-error,
+.form-error {
+  margin: 0;
+  color: #9f2f2d;
+  font-size: 14px;
+}
+@media (max-width: 640px) {
+  .setup-shell {
+    align-items: start;
+    padding-top: 24px;
+  }
+  .setup-panel {
+    padding: 24px 16px;
+  }
+  h1 {
+    font-size: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+}

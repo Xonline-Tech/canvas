@@ -1,5 +1,8 @@
 import { z } from "zod";
+import { browserEvidenceSchema } from "./browser-evidence";
 import { taskIdSchema } from "./plan-types";
+
+export { browserEvidenceSchema } from "./browser-evidence";
 
 const sha256Schema = z.string().regex(/^[a-f0-9]{64}$/);
 const gitObjectSchema = z.string().regex(/^[a-f0-9]{40}$/);
@@ -127,6 +130,7 @@ export const preReceiptSchema = z
     failingFirst: artifactProofSchema,
     failingFirstCommand: failingFirstCommandSchema.optional(),
     databaseEvidence: databaseEvidenceSchema.optional(),
+    browserEvidence: browserEvidenceSchema.optional(),
     composeEvidence: composeEvidenceSchema.optional(),
     createdAtUtc: utcSchema,
   })

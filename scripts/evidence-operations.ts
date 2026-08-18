@@ -1,4 +1,4 @@
-import { realpathSync, rmSync } from "node:fs";
+import { realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { withDetachedSource } from "../packages/testkit/src/evidence/checkout";
 import {
@@ -6,6 +6,7 @@ import {
   validateExecutionState,
 } from "../packages/testkit/src/evidence/dag";
 import { EvidenceError } from "../packages/testkit/src/evidence/errors";
+import { artifactProof } from "../packages/testkit/src/evidence/files";
 import {
   type CommandEvidence,
   runFresh,
@@ -15,6 +16,7 @@ import {
   containedOutputPath,
   containedPath,
   planDescriptor,
+  readContainedBytes,
   readContainedText,
   safeOutputPath,
 } from "../packages/testkit/src/evidence/paths";
@@ -78,7 +80,30 @@ type FreshSequence = {
   readonly attemptId: string;
   readonly commands: readonly (readonly string[])[];
   readonly taskStartedAtUtc: string;
+  readonly publishedArtifacts?: readonly string[];
   readonly timeoutMs?: number;
+};
+
+export const publishFreshArtifacts = (
+  sourceRoot: string,
+  destinationRoot: string,
+  paths: readonly string[],
+): void => {
+  for (const path of paths) {
+    const proof = artifactProof(sourceRoot, path);
+    const destination = containedOutputPath(
+      destinationRoot,
+      path,
+      "fresh artifact destination",
+    );
+    writeFileSync(
+      destination,
+      readContainedBytes(sourceRoot, path, "fresh artifact source"),
+      { flag: "w" },
+    );
+    const created = new Date(proof.createdAtUtc);
+    utimesSync(destination, created, created);
+  }
 };
 
 export const runFreshSequence = (options: FreshSequence): CommandEvidence[] =>
@@ -89,8 +114,8 @@ export const runFreshSequence = (options: FreshSequence): CommandEvidence[] =>
       runtimeRoot: runtimeRoot(options.root, options.attemptId),
       toolRoot: options.programRoot,
     },
-    (source) =>
-      options.commands.map((argv, commandIndex) => {
+    (source) => {
+      const commands = options.commands.map((argv, commandIndex) => {
         process.stderr.write(
           `[evidence:fresh] starting command ${commandIndex}: ${JSON.stringify(argv)}\n`,
         );
@@ -121,7 +146,16 @@ export const runFreshSequence = (options: FreshSequence): CommandEvidence[] =>
           `[evidence:fresh] passed command ${commandIndex}\n`,
         );
         return evidence;
-      }),
+      });
+      if (options.publishedArtifacts !== undefined) {
+        publishFreshArtifacts(
+          source.checkoutRoot,
+          options.root,
+          options.publishedArtifacts,
+        );
+      }
+      return commands;
+    },
   );
 
 const task74Commands = [

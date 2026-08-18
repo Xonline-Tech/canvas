@@ -2,7 +2,9 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "composite": true,
-    "tsBuildInfoFile": "../../.task1-tmp/tsbuildinfo/web.tsbuildinfo"
+    "tsBuildInfoFile": "../../.task1-tmp/tsbuildinfo/web.tsbuildinfo",
+    "jsx": "react-jsx",
+    "lib": ["ESNext", "DOM"]
   },
   "include": ["src"]
 }

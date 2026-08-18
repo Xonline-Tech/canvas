@@ -48,7 +48,7 @@ test("altered migration hash fails without database mutation", async () => {
         select hash from __drizzle_migrations order by id
       `;
       expect(rows[0]).toEqual({ hash: "0".repeat(64) });
-      expect(rows).toHaveLength(2);
+      expect(rows).toHaveLength(4);
     },
   );
 });
@@ -62,7 +62,7 @@ test("altered migration created_at fails without database mutation", async () =>
       const rows = await sql<{ readonly count: string }[]>`
         select count(*)::text as count from __drizzle_migrations
       `;
-      expect(rows).toEqual([{ count: "2" }]);
+      expect(rows).toEqual([{ count: "4" }]);
     },
   );
 });
@@ -111,7 +111,7 @@ test("extra migration metadata row fails without database mutation", async () =>
       const rows = await sql<{ readonly count: string }[]>`
         select count(*)::text as count from __drizzle_migrations
       `;
-      expect(rows).toEqual([{ count: "3" }]);
+      expect(rows).toEqual([{ count: "5" }]);
     },
   );
 });

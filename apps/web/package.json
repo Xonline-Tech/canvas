@@ -3,6 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "\"$BUN_EXE\" --version && \"$BUN_EXE\" build src/index.ts --outdir dist"
+    "build": "\"$BUN_EXE\" --version && vite build",
+    "dev": "vite --host 127.0.0.1"
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "vite": "7.3.1"
   }
 }

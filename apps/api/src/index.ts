@@ -1,1 +1,2 @@
-export const entrypoint = "api";
+export * from "./app";
+export * from "./modules/auth/routes";

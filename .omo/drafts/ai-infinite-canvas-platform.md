@@ -4,7 +4,7 @@ status: complete
 intent: clear
 review_required: false
 plan_path: .omo/plans/ai-infinite-canvas-platform.md
-plan_sha256: 74186833ca52e296cc7bbb39f40682e0f635282b3cca12f5ccb29a2c44b64551
+plan_sha256: bd139f834e91fcf428ccc5898bf3fe52b363762f965b1fbd76f780858a09416d
 review_round_id: har-20260815-006-8ed8ce1d
 round_status: cancelled_to_standard
 pending-action: execute .omo/plans/ai-infinite-canvas-platform.md with start-work
@@ -131,6 +131,7 @@ approach: 在空仓库初始化 Bun/Turborepo TypeScript monorepo，依法复用
 65. 第三方渠道强制 HTTPS；worker 在实际提交前即时生成默认15分钟的媒体签名 URL，模板最多申请2小时，所有重定向逐跳重新执行域名、DNS 与地址策略。
 66. 执行环境为无 AVX 的 Westmere 级 KVM vCPU；固定 Bun 1.2.21 标准构建在已验证字节的 AVX 指令处 SIGILL。用户明确批准改用同版本官方 `bun-linux-x64-baseline.zip`，固定 SHA-256 `b7bf4b53a57c8dc3d1589222ce0a2af90210f720d2a8a79512a3e601b793590a`；当前 CPU 满足其 SSE4.2 最低要求，不允许改用主机 Bun。
 67. 用户明确批准 Task 3 增补官方 `postgres@3.4.9` 与 `drizzle-kit@0.31.5`，保持与现有 `drizzle-orm@0.45.2` 兼容；生产继续使用 Node 24 LTS 以维持生态兼容性，运行时采用 `drizzle-orm/postgres-js`，迁移专用客户端固定 `max=1`。Docker 初始延期后已用于真实验收；因标准 Ryuk 启动在该执行环境中被独立 QA 证实不稳定，Task 3 测试进程明确采用进程级 `TESTCONTAINERS_RYUK_DISABLED=true`，并以 `/usr/bin/docker` 固定 argv、任务/所有者/PID 标签、启动时仅清理死亡所有者记录、信号处理与 `finally` 精确清理的显式 reaper 取代。禁止主机 PostgreSQL、模拟 Compose、全局 prune 或删除并发存活/无关 Docker 资源。
+68. 用户批准 Task 4 使用官方 `mcr.microsoft.com/playwright:v1.55.0-noble` linux/amd64 OCI index `sha256:b27e719ecbfef153e13fd24e8341736733bf2658b229677eb21ff57ff5d7fb29`、amd64 child `sha256:ffc33305f7b4b04057ae4a0caa70aad4fde87454fb403a1a22e7f931707dfcf9`，固定 Chromium revision 1187 / Chrome 140.0.7339.16。浏览器作为非 root `pwuser` 在任务标签容器中运行，通过进程级 CDP endpoint 连接；不得安装主机库、使用主机浏览器或改变 Task 3 Docker 生命周期。
 
 ## Scope IN
 1. B/S 全栈平台、单组织账号体系、项目与成员权限；一个项目包含多个独立画布。
@@ -162,12 +163,12 @@ approach: full-scope architecture plan with TDD execution waves; no product impl
 next-action: execute the delivered standard-review plan with start-work
 
 ## High-accuracy review state
-phase: execution_amended_by_user_for_task3_postgres_toolchain
+phase: task4_recovery_plan_approved_pending_digest_binding
 workspace_root: /home/code/Repository/github.com/Xonline-Tech/canvas
 runtime_home: null
 target: .omo/plans/ai-infinite-canvas-platform.md
-plan_sha256: 74186833ca52e296cc7bbb39f40682e0f635282b3cca12f5ccb29a2c44b64551
-prior_review_plan_sha256: 24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30
+plan_sha256: bd139f834e91fcf428ccc5898bf3fe52b363762f965b1fbd76f780858a09416d
+prior_review_plan_sha256: 74186833ca52e296cc7bbb39f40682e0f635282b3cca12f5ccb29a2c44b64551
 review_round_id: har-20260815-006-8ed8ce1d
 round_status: cancelled_to_standard
 completion_cas: status=in_flight + exact workspace/runtime/target/launch/round/digest/session receipt + live digest match + echoed binding
@@ -275,5 +276,35 @@ independent:
 - Real-container QA later replaced nondeterministic Ryuk startup with the Decision 67 explicit label-scoped lifecycle; this changes test resource ownership mechanics only, not Task 3 database behavior or scheduling.
 - Previous plan SHA-256 `24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30` is archived at `planning/plan-revisions/24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30.md`; historical receipts resolve by that exact SHA while new receipts bind the current plan.
 - Current amended plan metadata: 149348 bytes, SHA-256 `74186833ca52e296cc7bbb39f40682e0f635282b3cca12f5ccb29a2c44b64551`; 83 tasks, dependencies and 14 phases unchanged.
+
+### Execution amendment: Task 4 containerized browser evidence
+- The user approved the exact official Playwright image and browser versions recorded in Decision 68 after the host proved unable to load Chromium without system libraries.
+- Previous plan SHA-256 `74186833ca52e296cc7bbb39f40682e0f635282b3cca12f5ccb29a2c44b64551` is archived at `planning/plan-revisions/74186833ca52e296cc7bbb39f40682e0f635282b3cca12f5ccb29a2c44b64551.md`; Task 1/2/3/55/74 historical receipts continue resolving by exact SHA.
+- Current amended plan metadata: 150339 bytes, SHA-256 `bd139f834e91fcf428ccc5898bf3fe52b363762f965b1fbd76f780858a09416d`; 83 tasks, dependencies and 14 phases unchanged.
+
+### Task 4 recovery planning state
+- Intent: CLEAR. Review modifier: absent; dual high-accuracy review is not required.
+- Topology lock:
+  1. `auth-implementation` | preserve the committed Better Auth/PostgreSQL/Fastify/setup UI behavior and apply only evidence-driven hardening | active | `packages/auth/src/local/`, `apps/api/src/modules/auth/`, `apps/web/src/setup.tsx`
+  2. `browser-toolchain-amendment` | finish Decision 68, archived-plan resolution, frozen Playwright OCI inputs and container lifecycle without host libraries | active | `.omo/plans/ai-infinite-canvas-platform.md`, `planning/plan-revisions/`, `toolchain-resolution-inputs/oci/playwright.*`, `scripts/test-e2e.sh`
+  3. `acceptance-regressions` | cover expiry, concurrent setup, preexisting account, session rotation/revoke, Fetch Metadata, secret storage/log scans, setup disappearance and viewport/accessibility evidence | active | `tests/integration/auth-local*.test.ts`, `e2e/setup*.ts`
+  4. `evidence-and-commit` | generate a new verified-Bun browser red artifact, run the exact ten-command fresh sequence, publish pre receipt, amend the sole Task 4 commit and finalize | active | `packages/testkit/src/evidence/`, `scripts/evidence-pre-operation.ts`, `.omo/evidence/`
+  5. `cleanup-and-independent-gate` | remove only Task 4 browser/DB/server/cache/secret resources, preserve unrelated Docker state and require independent confirmation | active | Task 3 label-scoped Docker lifecycle and Task 74 evidence verifier
+- Verified facts:
+  - HEAD `379b789f6ac0cce203744912c964f1e0ecac67cd` contains the Task 4 implementation; its parent is confirmed Task 6 `233a7b9e13c4433893562296ee36221691ce9268`.
+  - The feature worktree has 15 modified tracked plus 6 untracked Task 4 recovery paths, zero staged paths, zero unrelated paths and no post-commit changes under `apps/` or core auth/db/config packages.
+  - The amended plan and DAG agree on SHA-256 `bd139f834e91fcf428ccc5898bf3fe52b363762f965b1fbd76f780858a09416d`; the previous plan archive hashes to its filename.
+  - Containerized Chromium E2E passed with Playwright 1.55.0/Chrome 140, but no valid new failing-first, pre receipt or final receipt exists.
+  - Existing receipt schema records screenshot metadata but does not yet require DOM/accessibility evidence named by the plan.
+- Adopted reversible defaults:
+  - Preserve the implementation instead of rewriting it.
+  - Move token/state validation before password hashing to bound unauthenticated CPU work.
+  - Inject a clock into setup-token config expiry validation rather than calling `Date.now()` directly.
+  - Treat `/api/setup/status` as intentionally unauthenticated and non-identifying; add response-shape/rate-limit-ready tests rather than adding session auth.
+  - Keep Chromium-only Task 4 E2E because cross-engine application coverage belongs to later accessibility/release tasks; record exact container/browser identity now.
+  - Test strategy remains TDD plus real PostgreSQL and real containerized browser QA.
+- Dirty-worktree guard: preserve all 21 current recovery paths; no reset, checkout, clean or broad staging. The execution worker must derive owned files mechanically from the confirmed Task 6 parent and reject unrelated additions.
+- Approval gate: user approved writing the Task 4 recovery plan. The plan binding remains the existing Decision 68 plan SHA; execution resumes later through `$start-work` in a separate worker session.
+- Metis gap review: inconclusive after two bounded no-delivery attempts; repository facts and the three read-only explorer passes above are the authoritative planning basis. No implementation authorization is inferred from this fallback.
 <!-- When exploration is exhausted and unknowns are answered, set status: awaiting-approval. -->
 <!-- That durable record is the loop guard: on a later turn read it and resume at the gate instead of re-running exploration. -->

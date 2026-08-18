@@ -38,7 +38,7 @@ const stopContainer = async (
 };
 
 export const startPostgresFixture = async (): Promise<PostgresFixture> => {
-  process.env["TESTCONTAINERS_RYUK_DISABLED"] = "true";
+  Object.assign(process.env, { TESTCONTAINERS_RYUK_DISABLED: "true" });
   prepareExplicitDockerLifecycle();
   const { GenericContainer, Wait } = await import("testcontainers");
   const identifier = randomUUID().replaceAll("-", "");

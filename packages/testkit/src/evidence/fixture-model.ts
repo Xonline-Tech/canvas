@@ -49,14 +49,17 @@ const initializeRepository = (root: string, programRoot: string): void => {
       "utf8",
     ),
   );
-  const historicalPlan =
-    "24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30.md";
-  writeFileSync(
-    resolve(root, "planning/plan-revisions", historicalPlan),
-    readFileSync(
-      resolve(programRoot, "planning/plan-revisions", historicalPlan),
-    ),
-  );
+  for (const historicalPlan of [
+    "24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30.md",
+    "74186833ca52e296cc7bbb39f40682e0f635282b3cca12f5ccb29a2c44b64551.md",
+  ]) {
+    writeFileSync(
+      resolve(root, "planning/plan-revisions", historicalPlan),
+      readFileSync(
+        resolve(programRoot, "planning/plan-revisions", historicalPlan),
+      ),
+    );
+  }
   writeFileSync(resolve(root, "frozen.input"), "frozen fixture input\n");
   writeFileSync(resolve(root, "owned.txt"), "owned baseline\n");
   git(root, ["init", "-q"]);

@@ -3,6 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "\"$BUN_EXE\" --version && \"$BUN_EXE\" build src/index.ts --outdir dist"
+    "build": "\"$BUN_EXE\" --version && \"$BUN_EXE\" build src/index.ts --outdir dist --target bun --packages external"
+  },
+  "dependencies": {
+    "@canvas/auth": "workspace:*",
+    "@canvas/contracts": "workspace:*",
+    "fastify": "5.12.0",
+    "zod": "4.4.3"
   }
 }

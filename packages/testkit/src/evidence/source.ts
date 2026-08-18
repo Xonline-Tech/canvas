@@ -1,3 +1,5 @@
+import { lstatSync } from "node:fs";
+import { resolve } from "node:path";
 import { EvidenceError } from "./errors";
 import { git, type StatusEntry, statusEntries } from "./git";
 import { canonicalJson } from "./hash";
@@ -27,6 +29,47 @@ const sameStrings = (
   right: readonly string[],
 ): boolean => canonicalJson(left) === canonicalJson(right);
 
+const assertOwnedPath = (root: string, path: string): void => {
+  relativeSegments(path, "owned file path");
+  try {
+    if (lstatSync(resolve(root, path)).isSymbolicLink()) {
+      throw new EvidenceError(
+        "boundary",
+        `symbolic link in owned file path: ${path}`,
+      );
+    }
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return;
+    }
+    throw error;
+  }
+};
+
+export const deriveOwnedFiles = (
+  root: string,
+  requestedBase: string,
+): readonly string[] => {
+  const sourceBase = git(root, ["rev-parse", `${requestedBase}^{commit}`]);
+  const changed = git(root, [
+    "diff",
+    "--name-only",
+    "--diff-filter=ACDMRTUXB",
+    sourceBase,
+  ])
+    .split("\n")
+    .filter((path) => path.length > 0);
+  const untracked = statusEntries(root)
+    .filter((entry) => entry.status === "??")
+    .map((entry) => entry.path);
+  const owned = [...new Set([...changed, ...untracked])].sort();
+  if (owned.length === 0) {
+    throw new EvidenceError("boundary", "derived owned files are empty");
+  }
+  for (const path of owned) assertOwnedPath(root, path);
+  return owned;
+};
+
 const sortedStatus = (
   entries: readonly StatusEntry[],
 ): readonly StatusEntry[] =>
@@ -52,7 +95,7 @@ export const prepareSource = (
   ownedFiles: readonly string[],
   requestedBase?: string,
 ): SourceCapture => {
-  for (const path of ownedFiles) relativeSegments(path, "owned file path");
+  for (const path of ownedFiles) assertOwnedPath(root, path);
   const owned = [...new Set(ownedFiles)].sort();
   if (owned.length === 0 || owned.length !== ownedFiles.length) {
     throw new EvidenceError(

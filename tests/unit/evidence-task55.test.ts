@@ -33,6 +33,8 @@ const bunSha =
   "42e85e0158591bb3d1a2039c3b265fff96d5bb7c09c50cf11dea67adf11759c0";
 const historicalPlanSha =
   "24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30";
+const decision68PredecessorSha =
+  "74186833ca52e296cc7bbb39f40682e0f635282b3cca12f5ccb29a2c44b64551";
 const task55Argv = [
   ["bun", "run", "third-party:verify"],
   ["bun", "run", "test:unit"],
@@ -202,6 +204,21 @@ test("v1 Task2 and Task74 receipts resolve the archived plan", () => {
   ).not.toThrow();
   expect(() =>
     verifyReceiptData(fixture.root, fixture.attemptDir, task2Pre, task2Final),
+  ).not.toThrow();
+  rmSync(fixture.sandbox, { force: true, recursive: true });
+});
+
+test("pre-Decision68 receipts resolve the immediate archived plan", () => {
+  // Given
+  const fixture = createEvidenceFixture(root);
+  const pre = preReceiptSchema.parse({
+    ...fixture.pre,
+    planSha256: decision68PredecessorSha,
+  });
+
+  // When / Then
+  expect(() =>
+    verifyReceiptData(fixture.root, fixture.attemptDir, pre, fixture.final),
   ).not.toThrow();
   rmSync(fixture.sandbox, { force: true, recursive: true });
 });

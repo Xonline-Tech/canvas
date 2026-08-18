@@ -1,0 +1,24 @@
+HTTP/2 200
+content-length: 743
+content-type: application/vnd.docker.distribution.manifest.list.v2+json
+etag: "sha256:b27e719ecbfef153e13fd24e8341736733bf2658b229677eb21ff57ff5d7fb29"
+access-control-expose-headers: Docker-Content-Digest
+access-control-expose-headers: WWW-Authenticate
+access-control-expose-headers: Link
+access-control-expose-headers: X-Ms-Correlation-Request-Id
+docker-content-digest: sha256:b27e719ecbfef153e13fd24e8341736733bf2658b229677eb21ff57ff5d7fb29
+docker-distribution-api-version: registry/2.0
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-ms-client-request-id:
+x-ms-correlation-request-id: 941bc4f4-b3e4-4120-a63b-adecc8539173
+x-ms-request-id: 9b07301d-6d03-4168-bee8-c9c18610eb68
+strict-transport-security: max-age=31536000; includeSubDomains
+x-cache: CONFIG_NOCACHE
+x-mcr-env: prod
+x-mcr-privacy: https://privacy.microsoft.com/en-us/privacystatement
+x-msedge-ref: Ref A: 50C4813A21714445B67D27659AC15583 Ref B: SG2AA1070302029 Ref C: 2026-08-18T09:33:53Z
+date: Tue, 18 Aug 2026 09:33:52 GMT
+x-task1-source-url: https://mcr.microsoft.com/v2/playwright/manifests/v1.55.0-noble
+
+:status: 200

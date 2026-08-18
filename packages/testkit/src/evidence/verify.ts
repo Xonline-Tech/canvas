@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { basename, dirname, isAbsolute } from "node:path";
 import { z } from "zod";
+import { verifyBrowserEvidenceArtifacts } from "./browser-artifacts";
 import { EvidenceError } from "./errors";
 import { type FileProof, fileProof } from "./files";
 import { git } from "./git";
@@ -8,6 +9,7 @@ import { canonicalJson } from "./hash";
 import { buildLegacyTaskOne } from "./legacy";
 import { planDescriptor } from "./paths";
 import { resolvePlanRevision } from "./plan-revision";
+import { taskReceiptProofs } from "./receipt-proofs";
 import {
   type FinalReceipt,
   finalReceiptSchema,
@@ -15,8 +17,11 @@ import {
   type PreReceipt,
   preReceiptSchema,
 } from "./receipt-types";
+import { receiptSchemaError } from "./schema-diagnostics";
 import { assertCommittedSource } from "./source";
-import { taskReceiptProofs, verifyTaskReceipt } from "./task-receipt";
+import { verifyTaskReceipt } from "./task-receipt";
+
+export { verifyBrowserEvidenceArtifacts } from "./browser-artifacts";
 
 export type VerifyOptions = {
   readonly root: string;
@@ -103,8 +108,8 @@ const verifyUniqueProofs = (
   };
   for (const command of pre.commands) register(attemptDir, command.artifact);
   register(attemptDir, pre.failingFirst);
-  for (const proof of taskReceiptProofs(pre)) {
-    register(attemptDir, proof);
+  for (const entry of taskReceiptProofs(pre)) {
+    register(entry.root === "attempt" ? attemptDir : root, entry.proof);
   }
   for (const artifact of pre.artifacts) register(attemptDir, artifact);
   for (const input of pre.frozenInputs) register(root, input);
@@ -184,6 +189,9 @@ export const verifyReceiptData = (
   const commitAtUtc = git(root, ["show", "-s", "--format=%cI", final.commitId]);
   verifyTimestamps(pre, final, commitAtUtc);
   verifyTaskReceipt(attemptDir, pre);
+  if (pre.task === 4 && pre.browserEvidence !== undefined) {
+    verifyBrowserEvidenceArtifacts(root, pre.browserEvidence);
+  }
   verifyUniqueProofs(root, attemptDir, pre);
   verifyCaches(pre);
   assertCommittedSource(root, {
@@ -222,9 +230,7 @@ export const verifyReceipts = (options: VerifyOptions): void => {
   } catch (error) {
     if (error instanceof EvidenceError) throw error;
     if (error instanceof z.ZodError) {
-      throw new EvidenceError("boundary", "receipt schema rejected input", {
-        cause: error,
-      });
+      throw receiptSchemaError(error);
     }
     throw error;
   }

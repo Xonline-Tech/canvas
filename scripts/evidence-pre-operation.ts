@@ -1,4 +1,6 @@
 import { resolve } from "node:path";
+import { bindBrowserEvidenceArtifacts } from "../packages/testkit/src/evidence/browser-artifacts";
+import { parseBrowserEvidence } from "../packages/testkit/src/evidence/browser-evidence";
 import { EvidenceError } from "../packages/testkit/src/evidence/errors";
 import {
   readContainedText,
@@ -25,6 +27,7 @@ import {
 } from "../packages/testkit/src/evidence/runtime";
 import {
   assertPreparedSource,
+  deriveOwnedFiles,
   prepareSource,
 } from "../packages/testkit/src/evidence/source";
 import {
@@ -40,6 +43,13 @@ type PreparedPublication = {
   readonly receipt: ReturnType<typeof buildPreReceipt>;
   readonly artifacts: readonly PublicationArtifact[];
 };
+
+const task4BrowserArtifacts = [
+  ".omo/evidence/task4-setup-success.png",
+  ".omo/evidence/task4-setup-desktop.png",
+  ".omo/evidence/task4-setup-reflow200.png",
+  ".omo/evidence/task4-setup-dom.json",
+] as const;
 
 export const runPreOperation = (
   arguments_: readonly string[],
@@ -58,13 +68,29 @@ export const runPreOperation = (
   let operationError: unknown;
   let cleanupError: unknown;
   try {
+    const sourceBase = cliOption(arguments_, "--source-base");
     const ownedFile = cliOption(arguments_, "--owned-file");
-    const owned =
+    const explicitOwned =
       ownedFile === undefined
         ? values(arguments_, "--owned")
         : readContainedText(root, ownedFile, "owned file list")
             .split(/\r?\n/)
             .filter((path) => path.length > 0);
+    const owned =
+      sourceBase === undefined
+        ? explicitOwned
+        : deriveOwnedFiles(root, sourceBase);
+    if (
+      sourceBase !== undefined &&
+      explicitOwned.length > 0 &&
+      JSON.stringify([...new Set(explicitOwned)].sort()) !==
+        JSON.stringify(owned)
+    ) {
+      throw new EvidenceError(
+        "boundary",
+        "explicit owned files differ from mechanically derived Task diff",
+      );
+    }
     const commandFile = cliOption(arguments_, "--command-json-file");
     const commandJson =
       commandFile === undefined
@@ -73,11 +99,8 @@ export const runPreOperation = (
             .split(/\r?\n/)
             .filter((value) => value.length > 0)
             .map(parseCommandJson);
-    const source = prepareSource(
-      root,
-      owned,
-      cliOption(arguments_, "--source-base"),
-    );
+    const task = taskIdSchema.parse(Number(cliRequired(arguments_, "--task")));
+    const source = prepareSource(root, owned, sourceBase);
     lease = createRuntimeLease(root, taskRuntimeRoot);
     const stagingDir = resolve(taskRuntimeRoot, "publication");
     const commands = runFreshSequence({
@@ -88,22 +111,49 @@ export const runPreOperation = (
       attemptId,
       commands: commandJson,
       taskStartedAtUtc,
+      ...(task === 4 ? { publishedArtifacts: task4BrowserArtifacts } : {}),
       ...(cliOption(arguments_, "--timeout-ms") === undefined
         ? {}
         : { timeoutMs: Number(cliOption(arguments_, "--timeout-ms")) }),
     });
     assertPreparedSource(root, source);
+    const e2eArtifact = commands[5];
+    const browserMarkers =
+      task === 4 && e2eArtifact !== undefined
+        ? [
+            ...readContainedText(
+              stagingDir,
+              e2eArtifact.artifact.path,
+              "Task4 E2E command artifact",
+            ).matchAll(/^TASK4_BROWSER_EVIDENCE=(.+)$/gm),
+          ]
+        : [];
+    if (task === 4 && browserMarkers.length !== 1) {
+      throw new EvidenceError(
+        "receipt",
+        "Task 4 E2E command must emit exactly one browser evidence record",
+      );
+    }
+    const browserJson = browserMarkers[0]?.[1];
     const receipt = buildPreReceipt({
       root,
       toolRoot: programRoot,
       attemptDir,
       attemptId,
-      task: taskIdSchema.parse(Number(cliRequired(arguments_, "--task"))),
+      task,
       taskStartedAtUtc,
       source,
       commands,
       failingFirstPath: cliRequired(arguments_, "--failing-first"),
       artifactPaths: values(arguments_, "--artifact"),
+      ...(browserJson === undefined
+        ? {}
+        : {
+            browserEvidence: bindBrowserEvidenceArtifacts(
+              root,
+              parseBrowserEvidence(JSON.parse(browserJson)),
+            ),
+          }),
       ...(cliOption(arguments_, "--database-evidence") === undefined
         ? {}
         : {

@@ -1,13 +1,20 @@
 import { expect, test } from "bun:test";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { inspect } from "node:util";
 import {
+  loadSetupTokenConfig,
   MasterKeyInputSchema,
   parseApiConfig,
   parseCollabConfig,
   parseWebConfig,
   parseWorkerConfig,
 } from "../../packages/config/src/index";
-import { REDACTION_MARKER } from "../../packages/contracts/src/index";
+import {
+  createFixedClock,
+  REDACTION_MARKER,
+} from "../../packages/contracts/src/index";
 
 const plaintextMasterKey = Buffer.alloc(32, 7).toString("base64");
 const plaintextSessionSecret = "session-secret-that-is-at-least-32-bytes";
@@ -168,4 +175,46 @@ test("@canvas/config never leaks invalid secret bytes through errors or unknown 
   // Then
   expect(result.ok).toBe(false);
   for (const surface of surfaces) expect(surface).not.toContain(invalidSecret);
+});
+
+test("@canvas/config loads setup credentials only from the configured secret file", () => {
+  // Given
+  const directory = mkdtempSync(join(tmpdir(), "canvas-setup-config-"));
+  const path = join(directory, "setup-token");
+  const token = "canvas-setup-token-that-is-long-enough-for-config";
+  writeFileSync(path, `${token}\n`, { mode: 0o600 });
+
+  // When
+  const config = loadSetupTokenConfig({
+    SETUP_TOKEN_FILE: path,
+    SETUP_TOKEN_EXPIRES_AT: "2099-01-01T00:00:00.000Z",
+  });
+
+  // Then
+  expect(config.token.reveal()).toBe(token);
+  expect(config.expiresAt.toISOString()).toBe("2099-01-01T00:00:00.000Z");
+  expect(JSON.stringify(config)).not.toContain(token);
+});
+
+test("@canvas/config evaluates setup expiry with the injected clock", () => {
+  // Given
+  const directory = mkdtempSync(join(tmpdir(), "canvas-setup-clock-"));
+  const path = join(directory, "setup-token");
+  writeFileSync(path, "canvas-setup-token-that-is-long-enough-for-clock", {
+    mode: 0o600,
+  });
+  const clock = createFixedClock(new Date("2040-01-01T00:00:00.000Z"));
+
+  // When
+  const load = () =>
+    loadSetupTokenConfig(
+      {
+        SETUP_TOKEN_FILE: path,
+        SETUP_TOKEN_EXPIRES_AT: "2030-01-01T00:00:00.000Z",
+      },
+      clock,
+    );
+
+  // Then
+  expect(load).toThrow("setup token has expired");
 });

@@ -14,7 +14,7 @@ import { CONSUMER_TASK_IDS } from "./consumer-contract";
 import { ThirdPartyError } from "./errors";
 
 const PLAN_SHA256 =
-  "74186833ca52e296cc7bbb39f40682e0f635282b3cca12f5ccb29a2c44b64551";
+  "bd139f834e91fcf428ccc5898bf3fe52b363762f965b1fbd76f780858a09416d";
 const PLAN_PATH = ".omo/plans/ai-infinite-canvas-platform.md";
 const SOURCE_URL_CONTRACT =
   "https://github.com/Xonline-Tech/infinite-canvas.git";

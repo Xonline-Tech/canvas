@@ -175,6 +175,15 @@ for (const [key, expected] of Object.entries(expectedImages)) {
     throw new Error(`OCI schema mismatch: ${key}`);
   if (expected.digest !== sha256(body))
     throw new Error(`OCI toolchain digest mismatch: ${key}`);
+  if (expected.childDigest !== undefined) {
+    const selected = value.manifests.filter(
+      (manifest) =>
+        manifest.platform?.os === "linux" &&
+        manifest.platform?.architecture === "amd64",
+    );
+    if (selected.length !== 1 || selected[0]?.digest !== expected.childDigest)
+      throw new Error(`OCI amd64 child digest mismatch: ${key}`);
+  }
 }
 for (const [name, resolution] of Object.entries(lock.packages ?? {}))
   if (

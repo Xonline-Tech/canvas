@@ -56,4 +56,14 @@ export const expectedImages = Object.freeze({
     source:
       "https://registry-1.docker.io/v2/minio/minio/manifests/RELEASE.2025-07-23T15-54-02Z",
   }),
+  playwright: Object.freeze({
+    reference: "mcr.microsoft.com/playwright:v1.55.0-noble",
+    digest: "b27e719ecbfef153e13fd24e8341736733bf2658b229677eb21ff57ff5d7fb29",
+    childDigest:
+      "sha256:ffc33305f7b4b04057ae4a0caa70aad4fde87454fb403a1a22e7f931707dfcf9",
+    user: "pwuser",
+    chromiumRevision: "1187",
+    browserVersion: "140.0.7339.16",
+    source: "https://mcr.microsoft.com/v2/playwright/manifests/v1.55.0-noble",
+  }),
 });

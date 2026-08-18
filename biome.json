@@ -22,6 +22,10 @@
     {
       "includes": ["packages/db/drizzle.config.ts"],
       "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
+    },
+    {
+      "includes": ["packages/db/drizzle/meta/*.json"],
+      "formatter": { "enabled": false }
     }
   ],
   "files": {

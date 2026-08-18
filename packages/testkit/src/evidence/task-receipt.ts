@@ -1,9 +1,12 @@
 import { EvidenceError } from "./errors";
 import { verifyTask6FailingFirstTime } from "./failing-first-time";
-import type { FileProof } from "./files";
 import { canonicalJson } from "./hash";
 import { readContainedText } from "./paths";
 import { failingFirstCommandSchema, type PreReceipt } from "./receipt-types";
+import { task4Argv, verifyTask4Policy } from "./task4-receipt";
+
+export { taskReceiptProofs } from "./receipt-proofs";
+export { task4Argv } from "./task4-receipt";
 
 const BUN_BINARY_SHA256 =
   "42e85e0158591bb3d1a2039c3b265fff96d5bb7c09c50cf11dea67adf11759c0";
@@ -64,7 +67,7 @@ const task55FailingArgv = [
 const verifyArgv = (
   pre: PreReceipt,
   expected: readonly (readonly string[])[],
-  task: 3 | 6 | 55 | 74,
+  task: 3 | 4 | 6 | 55 | 74,
 ): void => {
   const actual = pre.commands.map((command) => command.argv);
   if (canonicalJson(actual) !== canonicalJson(expected)) {
@@ -78,7 +81,7 @@ const verifyArgv = (
 const verifyFailingFirst = (
   attemptDir: string,
   pre: PreReceipt,
-  task: 3 | 6,
+  task: 3 | 4 | 6,
 ): void => {
   const command = pre.failingFirstCommand;
   if (command === undefined) {
@@ -157,6 +160,12 @@ const verifyTask3 = (attemptDir: string, pre: PreReceipt): void => {
   }
 };
 
+const verifyTask4 = (attemptDir: string, pre: PreReceipt): void => {
+  verifyArgv(pre, task4Argv, 4);
+  verifyTask4Policy(pre);
+  verifyFailingFirst(attemptDir, pre, 4);
+};
+
 const verifyTask55 = (attemptDir: string, pre: PreReceipt): void => {
   verifyArgv(pre, task55Argv, 55);
   if (pre.sourceBase === undefined) {
@@ -229,16 +238,7 @@ export const verifyTaskReceipt = (
   }
   if (pre.task === 74) verifyArgv(pre, task74Argv, 74);
   if (pre.task === 3) verifyTask3(attemptDir, pre);
+  if (pre.task === 4) verifyTask4(attemptDir, pre);
   if (pre.task === 6) verifyTask6(attemptDir, pre);
   if (pre.task === 55) verifyTask55(attemptDir, pre);
 };
-
-export const taskReceiptProofs = (pre: PreReceipt): readonly FileProof[] => [
-  ...((pre.task === 3 || pre.task === 6 || pre.task === 55) &&
-  pre.failingFirstCommand !== undefined
-    ? [pre.failingFirstCommand.log]
-    : []),
-  ...(pre.task === 6 && pre.composeEvidence !== undefined
-    ? [pre.composeEvidence.cleanupArtifact]
-    : []),
-];
