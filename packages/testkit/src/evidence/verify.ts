@@ -164,6 +164,9 @@ export const verifyReceiptData = (
       "amended commit parent differs from sourceBase",
     );
   }
+  if (pre.task === 7 && pre.sourceBase === undefined) {
+    throw new EvidenceError("receipt", "Task 7 sourceBase is required");
+  }
   if (pre.sourceBase !== undefined) {
     const committed = git(root, [
       "diff",

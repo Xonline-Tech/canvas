@@ -14,7 +14,7 @@ import { CONSUMER_TASK_IDS } from "./consumer-contract";
 import { ThirdPartyError } from "./errors";
 
 const PLAN_SHA256 =
-  "bd139f834e91fcf428ccc5898bf3fe52b363762f965b1fbd76f780858a09416d";
+  "475c7d4d3589ca77a55a8840a6f5790d02a4b0508d815bf7a27850267d6e0679";
 const PLAN_PATH = ".omo/plans/ai-infinite-canvas-platform.md";
 const SOURCE_URL_CONTRACT =
   "https://github.com/Xonline-Tech/infinite-canvas.git";
@@ -26,7 +26,7 @@ const COPYRIGHT_OBSERVATION_CONTRACT =
 const fixedSourcePattern =
   /only permitted reference-code source is `([^`]+)` at commit `([a-f0-9]{40})`, licensed (AGPL-3\.0)\./;
 const task55Pattern =
-  /- \[ \] 55\.[\s\S]+?Fetch only `([^`]+)@([a-f0-9]{40})`[\s\S]+?Acceptance criteria: `bun run third-party:verify`/;
+  /- \[[ x]\] 55\.[\s\S]+?Fetch only `([^`]+)@([a-f0-9]{40})`[\s\S]+?Acceptance criteria: `bun run third-party:verify`/;
 
 export const verifyPlanContract = (root: string): void => {
   verifyPlanAuthority(root, {

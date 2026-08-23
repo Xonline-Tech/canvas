@@ -34,12 +34,24 @@
     },
     "apps/api": {
       "name": "@canvas/api",
+      "dependencies": {
+        "@canvas/auth": "workspace:*",
+        "@canvas/contracts": "workspace:*",
+        "@canvas/projects": "workspace:*",
+        "fastify": "5.12.0",
+        "zod": "4.4.3",
+      },
     },
     "apps/collab": {
       "name": "@canvas/collab",
     },
     "apps/web": {
       "name": "@canvas/web",
+      "dependencies": {
+        "react": "19.2.8",
+        "react-dom": "19.2.8",
+        "vite": "7.3.1",
+      },
     },
     "apps/worker": {
       "name": "@canvas/worker",
@@ -49,6 +61,14 @@
     },
     "packages/auth": {
       "name": "@canvas/auth",
+      "dependencies": {
+        "@canvas/contracts": "workspace:*",
+        "@canvas/db": "workspace:*",
+        "better-auth": "1.6.23",
+        "drizzle-orm": "0.45.2",
+        "postgres": "3.4.9",
+        "zod": "4.4.3",
+      },
     },
     "packages/authorization": {
       "name": "@canvas/authorization",
@@ -89,6 +109,15 @@
     },
     "packages/media": {
       "name": "@canvas/media",
+    },
+    "packages/projects": {
+      "name": "@canvas/projects",
+      "dependencies": {
+        "@canvas/authorization": "workspace:*",
+        "@canvas/contracts": "workspace:*",
+        "postgres": "3.4.9",
+        "zod": "4.4.3",
+      },
     },
     "packages/template-dsl": {
       "name": "@canvas/template-dsl",
@@ -181,6 +210,8 @@
     "@canvas/jobs": ["@canvas/jobs@workspace:packages/jobs"],
 
     "@canvas/media": ["@canvas/media@workspace:packages/media"],
+
+    "@canvas/projects": ["@canvas/projects@workspace:packages/projects"],
 
     "@canvas/template-dsl": ["@canvas/template-dsl@workspace:packages/template-dsl"],
 

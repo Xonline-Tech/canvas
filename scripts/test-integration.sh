@@ -9,6 +9,7 @@ export RYUK_CONTAINER_IMAGE TASK3_DOCKER_LIFECYCLE TESTCONTAINERS_RYUK_DISABLED
 database=false
 compose_smoke=false
 auth_local=false
+projects=false
 migrations_only=false
 
 while [ "$#" -gt 0 ]; do
@@ -18,6 +19,7 @@ while [ "$#" -gt 0 ]; do
       case "$2" in
         @canvas/db) database=true ;;
         auth-local) auth_local=true ;;
+        projects) projects=true ;;
         compose-smoke) compose_smoke=true ;;
         *) printf 'unsupported integration package filter: %s\n' "$2" >&2; exit 2 ;;
       esac
@@ -45,6 +47,10 @@ fi
 
 if [ "$auth_local" = true ]; then
   exec bun test --timeout 240000 tests/integration/auth-local.test.ts tests/integration/auth-local-edge.test.ts
+fi
+
+if [ "$projects" = true ]; then
+  exec bun test --timeout 240000 tests/integration/projects.test.ts tests/integration/projects-regressions.test.ts
 fi
 
 if [ "$migrations_only" = true ]; then

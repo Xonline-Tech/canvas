@@ -52,6 +52,13 @@ test("canonical plan expands exactly the two scheduling rules", () => {
   }
 });
 
+test("completed task headings remain canonical DAG nodes", () => {
+  const plan = parsePlan(planPath);
+
+  expect(plan.tasks.map((task) => task.id)).toContain(taskIdSchema.parse(5));
+  expect(buildDag(plan).nodes).toHaveLength(83);
+});
+
 test("plan parser rejects missing, duplicate, malformed, drifted, and cyclic nodes", () => {
   // Given / When / Then
   rejectMutation(

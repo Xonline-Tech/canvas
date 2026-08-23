@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { z } from "zod";
 import { EvidenceError } from "./errors";
@@ -17,6 +17,7 @@ export type FreshOptions = {
   readonly commandIndex: number;
   readonly argv: readonly string[];
   readonly taskStartedAtUtc: string;
+  readonly inheritedPath?: string;
   readonly timeoutMs?: number;
 };
 
@@ -58,10 +59,23 @@ export const runFresh = (options: FreshOptions): CommandEvidence => {
     options.toolRoot,
     ".toolchain/bun-linux-x64-baseline/bun-linux-x64-baseline",
   );
-  const { PATH: inheritedPath = "" } = process.env;
+  const verifiedBun = resolve(verifiedBunDirectory, "bun");
+  const verifiedBinDirectory = join(cacheRoot, "verified-bin");
+  mkdirSync(verifiedBinDirectory, { recursive: true });
+  const wrappers = {
+    bun: '#!/bin/sh\nexec "$BUN_EXE" "$@"\n',
+    bunx: '#!/bin/sh\nexec "$BUN_EXE" x "$@"\n',
+  } as const;
+  for (const [name, contents] of Object.entries(wrappers)) {
+    const path = join(verifiedBinDirectory, name);
+    writeFileSync(path, contents, { flag: "wx" });
+    chmodSync(path, 0o755);
+  }
+  const { PATH: processPath = "" } = process.env;
+  const inheritedPath = options.inheritedPath ?? processPath;
   const commandOptions = {
     env: {
-      BUN_EXE: resolve(verifiedBunDirectory, "bun"),
+      BUN_EXE: verifiedBun,
       BUN_INSTALL_CACHE_DIR: parsedCaches.bun,
       TURBO_CACHE_DIR: parsedCaches.turbo,
       PLAYWRIGHT_BROWSERS_PATH: parsedCaches.browser,
@@ -75,7 +89,7 @@ export const runFresh = (options: FreshOptions): CommandEvidence => {
       TURBO_TOKEN: "",
       TURBO_TEAM: "",
       HOME: options.homeRoot,
-      PATH: `${verifiedBunDirectory}:${inheritedPath}`,
+      PATH: `${verifiedBinDirectory}:${verifiedBunDirectory}:${inheritedPath}`,
       GIT_CONFIG_COUNT: "4",
       GIT_CONFIG_KEY_0: "protocol.file.allow",
       GIT_CONFIG_VALUE_0: "never",
@@ -91,9 +105,23 @@ export const runFresh = (options: FreshOptions): CommandEvidence => {
       ? {}
       : { timeoutMs: options.timeoutMs }),
   };
+  const runtime = runCommand(
+    options.executionRoot,
+    verifiedBun,
+    ["--version"],
+    commandOptions,
+  );
+  if (
+    runtime.exitCode !== 0 ||
+    runtime.timedOut ||
+    runtime.signal !== null ||
+    runtime.stdout.trim() !== "1.2.21"
+  ) {
+    throw new EvidenceError("freshness", "verified Bun runtime drifted");
+  }
   const result = runCommand(
     options.executionRoot,
-    command,
+    command === "bun" ? verifiedBun : command,
     options.argv.slice(1),
     commandOptions,
   );
@@ -103,7 +131,7 @@ export const runFresh = (options: FreshOptions): CommandEvidence => {
   mkdirSync(options.attemptDir, { recursive: true });
   writeFileSync(
     artifactPath,
-    `${output}\n[evidence] command=${options.commandIndex} exit=${result.exitCode} timeout=${result.timedOut} signal=${result.signal ?? "none"}\n`,
+    `${output}\n[evidence] bunPath=${verifiedBun} bunVersion=${runtime.stdout.trim()}\n[evidence] command=${options.commandIndex} exit=${result.exitCode} timeout=${result.timedOut} signal=${result.signal ?? "none"}\n`,
     { flag: "wx" },
   );
   const artifact = artifactProof(options.attemptDir, artifactName);

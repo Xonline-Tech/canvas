@@ -11,6 +11,7 @@
     { "path": "packages/db" },
     { "path": "packages/auth" },
     { "path": "packages/authorization" },
+    { "path": "packages/projects" },
     { "path": "packages/audit" },
     { "path": "packages/media" },
     { "path": "packages/jobs" },

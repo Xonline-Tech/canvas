@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "migrationsSchema": "public",
   "migrationsTable": "__drizzle_migrations",
-  "journalSha256": "cee749e47c7a50d62c9eba1d0822158f858f577762ed56b5273a73d92fcb5f5b",
+  "journalSha256": "e4b96a68a821c6e95c0a63bff059d4cb737024cf8b032b5af6f892f820a007a0",
   "migrations": [
     {
       "index": 0,
@@ -50,6 +50,18 @@
       "createdAt": 1787479688941,
       "migrationId": "0198bb0b-d192-7000-8000-000000000005",
       "version": 4,
+      "minimumReaderVersion": 1
+    },
+    {
+      "index": 4,
+      "tag": "0004_schema_version",
+      "sqlFile": "0004_schema_version.sql",
+      "sqlSha256": "6919de7abcbdfb24146389e306eec600d6d2154916aad10259a6dcd5b4a5728e",
+      "snapshotFile": "meta/0004_snapshot.json",
+      "snapshotSha256": "3c5ef96a765e5e18341dab70b1d4b4cc59da4e0c0f77b11608c8f502a8e01841",
+      "createdAt": 1787494781493,
+      "migrationId": "0198bb0b-d192-7000-8000-000000000006",
+      "version": 5,
       "minimumReaderVersion": 1
     }
   ]

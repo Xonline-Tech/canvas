@@ -8,6 +8,8 @@
   "dependencies": {
     "@canvas/auth": "workspace:*",
     "@canvas/contracts": "workspace:*",
+    "@canvas/db": "workspace:*",
+    "@canvas/projects": "workspace:*",
     "fastify": "5.12.0",
     "zod": "4.4.3"
   }

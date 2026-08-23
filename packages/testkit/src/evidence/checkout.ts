@@ -1,5 +1,5 @@
-import { mkdirSync, symlinkSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, readdirSync, realpathSync, symlinkSync } from "node:fs";
+import { isAbsolute, join, relative, sep } from "node:path";
 import { EvidenceError } from "./errors";
 import { git, runCommand } from "./git";
 
@@ -31,6 +31,38 @@ const assertCheckoutClean = (root: string): void => {
   }
 };
 
+const linkDependencies = (toolRoot: string, checkoutRoot: string): void => {
+  const toolModules = join(toolRoot, "node_modules");
+  const checkoutModules = join(checkoutRoot, "node_modules");
+  mkdirSync(checkoutModules);
+  for (const name of readdirSync(toolModules)) {
+    if (name !== "@canvas") {
+      symlinkSync(join(toolModules, name), join(checkoutModules, name));
+    }
+  }
+  const toolWorkspaces = join(toolModules, "@canvas");
+  const checkoutWorkspaces = join(checkoutModules, "@canvas");
+  mkdirSync(checkoutWorkspaces);
+  for (const name of readdirSync(toolWorkspaces)) {
+    const workspace = relative(
+      toolRoot,
+      realpathSync(join(toolWorkspaces, name)),
+    );
+    if (
+      workspace === ".." ||
+      workspace.startsWith(`..${sep}`) ||
+      isAbsolute(workspace)
+    ) {
+      throw new EvidenceError("freshness", "workspace dependency escaped root");
+    }
+    symlinkSync(
+      join(checkoutRoot, workspace),
+      join(checkoutWorkspaces, name),
+      "dir",
+    );
+  }
+};
+
 export const withDetachedSource = <Result>(
   options: DetachedSourceOptions,
   run: (source: DetachedSource) => Result,
@@ -50,6 +82,10 @@ export const withDetachedSource = <Result>(
   let cleanupError: unknown;
   try {
     const commit = git(options.root, [
+      "-c",
+      "user.name=Canvas Evidence",
+      "-c",
+      "user.email=evidence@canvas.invalid",
       "commit-tree",
       options.sourceTree,
       "-p",
@@ -71,11 +107,7 @@ export const withDetachedSource = <Result>(
       join(checkoutRoot, ".toolchain"),
       "dir",
     );
-    symlinkSync(
-      join(options.toolRoot, "node_modules"),
-      join(checkoutRoot, "node_modules"),
-      "dir",
-    );
+    linkDependencies(options.toolRoot, checkoutRoot);
     const result = run({ checkoutRoot, cacheRoot, homeRoot });
     assertCheckoutClean(checkoutRoot);
     outcome = { ok: true, value: result };

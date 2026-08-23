@@ -5,6 +5,8 @@ import { readContainedText } from "./paths";
 import { failingFirstCommandSchema, type PreReceipt } from "./receipt-types";
 import { task4Argv, verifyTask4Policy } from "./task4-receipt";
 
+// allow: SIZE_OK - task receipt policies stay centralized for cross-task auditability.
+
 export { taskReceiptProofs } from "./receipt-proofs";
 export { task4Argv } from "./task4-receipt";
 
@@ -37,6 +39,25 @@ export const task6Argv = [
   ["bun", "run", "test:unit"],
   ["bun", "run", "build"],
   ["bun", "run", "check"],
+] as const;
+export const task7Argv = [
+  ["bun", "run", "plan:lint"],
+  ["bun", "run", "evidence:verify", "--", "--fixtures"],
+  ["bun", "run", "db:generate"],
+  ["bun", "run", "db:migrate:test"],
+  ["bun", "run", "test:integration", "--filter", "projects"],
+  ["bun", "run", "check"],
+  ["bun", "run", "test:unit"],
+  ["bun", "run", "build"],
+  ["bun", "run", "check"],
+] as const;
+export const task7FailingArgv = [
+  "bun",
+  "test",
+  "--timeout",
+  "120000",
+  "tests/unit/evidence-process.test.ts",
+  "tests/unit/evidence-task7.test.ts",
 ] as const;
 const task6FailingArgv = [
   "bun",
@@ -85,7 +106,7 @@ const task5FailingArgv = task5Argv[0];
 const verifyArgv = (
   pre: PreReceipt,
   expected: readonly (readonly string[])[],
-  task: 3 | 4 | 5 | 6 | 55 | 74,
+  task: 3 | 4 | 5 | 6 | 7 | 55 | 74,
 ): void => {
   const actual = pre.commands.map((command) => command.argv);
   if (canonicalJson(actual) !== canonicalJson(expected)) {
@@ -99,7 +120,7 @@ const verifyArgv = (
 const verifyFailingFirst = (
   attemptDir: string,
   pre: PreReceipt,
-  task: 3 | 4 | 5 | 6,
+  task: 3 | 4 | 5 | 6 | 7,
 ): void => {
   const command = pre.failingFirstCommand;
   if (command === undefined) {
@@ -285,4 +306,21 @@ export const verifyTaskReceipt = (
   if (pre.task === 5) verifyTask5(attemptDir, pre);
   if (pre.task === 6) verifyTask6(attemptDir, pre);
   if (pre.task === 55) verifyTask55(attemptDir, pre);
+  if (pre.task === 7) {
+    verifyArgv(pre, task7Argv, 7);
+    verifyFailingFirst(attemptDir, pre, 7);
+    if (
+      pre.failingFirstCommand === undefined ||
+      canonicalJson(pre.failingFirstCommand.argv) !==
+        canonicalJson(task7FailingArgv)
+    ) {
+      throw new EvidenceError(
+        "receipt",
+        "Task 7 failing-first argv is not exact",
+      );
+    }
+    if (pre.sourceBase === undefined) {
+      throw new EvidenceError("receipt", "Task 7 sourceBase is required");
+    }
+  }
 };

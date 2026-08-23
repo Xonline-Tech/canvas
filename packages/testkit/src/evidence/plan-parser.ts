@@ -10,7 +10,7 @@ import {
 } from "./plan-types";
 
 const planSlug = "ai-infinite-canvas-platform" as const;
-const taskHeading = /^- \[ \] (\d+)\. .+$/gm;
+const taskHeading = /^- \[[ x]\] (\d+)\. .+$/gm;
 const tableRow = /^\| (\d+) \| ([^|]+) \|$/gm;
 const bodyFields =
   / {2}Parallelization: Wave (\d+) \| Depends on: ([^\n]+)\n {2}References: ([^\n]+)/;

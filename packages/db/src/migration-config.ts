@@ -1,4 +1,4 @@
 export const MIGRATIONS_SCHEMA = "public" as const;
 export const MIGRATIONS_TABLE = "__drizzle_migrations" as const;
 export const EXPECTED_MIGRATION_MANIFEST_SHA256 =
-  "b376ddb07c4d4fe833ec978c4df02f6c200af4a5c226871c44085dbc8d9650f2" as const;
+  "c0e73d2e7bba467c1c24aba71fb67d81c5fccc0be7ee56152dfbe87d4fcf8651" as const;

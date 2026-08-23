@@ -215,7 +215,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
 ## Todos
 > Implementation + Test = ONE todo. Never separate.
 <!-- APPEND TASK BATCHES BELOW THIS LINE WITH edit/apply_patch - never rewrite the headers above. -->
-- [ ] 1. Initialize the typed monorepo and continuous quality gates
+- [x] 1. Initialize the typed monorepo and continuous quality gates
   What to do / Must NOT do: Use the fixed Bun 1.2.21 archive/SHA bootstrap, capture and hash all registry/OCI resolver inputs before offline resolution, then create Bun workspaces/Turborepo, `toolchain.lock.json`, one `bun.lock`, digest-pinned images, strict TypeScript/Biome/Vitest/Playwright/Testcontainers/fast-check and CI. Do not execute unverified Bun, resolve against live mutable metadata after capture, add product behavior or create a second lockfile.
   Parallelization: Wave 1 | Depends on: none
   References: Fixed execution contracts > Reproducible source and toolchain; `.omo/drafts/ai-infinite-canvas-platform.md` Decisions 30-32; planned `toolchain.lock.json`, `package.json`, `bun.lock`, `turbo.json`, `biome.json`, `tsconfig.base.json`, `.github/workflows/ci.yml`
@@ -223,7 +223,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: verify the fixed archive, capture inputs once and reproduce the offline workspace; failure: wrong Bun hash, changed registry body/ETag, resolver network attempt, mutable image/tag, missing manifest response and malformed TypeScript fixture each fail before product output. Evidence `<attemptDir>/task-1-ai-infinite-canvas-platform.log`
   Commit: Y | `chore(repo): initialize typed monorepo and CI`
 
-- [ ] 2. Define shared IDs, JSON values, errors, events and runtime configuration
+- [x] 2. Define shared IDs, JSON values, errors, events and runtime configuration
   What to do / Must NOT do: In `packages/contracts` and `packages/config`, define branded UUIDv7 IDs, bounded `JsonValue`, pagination, error envelopes, event cursors, role/capability enums, clock abstraction, redaction markers and Zod-parsed browser/server env. Generate OpenAPI-compatible schemas. Do not use `any`, unchecked casts, process-env reads outside config, or unbounded recursive payloads.
   Parallelization: Wave 1 | Depends on: 1, 74
   References: `.omo/drafts/ai-infinite-canvas-platform.md` Decisions 30-32; planned `packages/contracts/src/{ids,json,error,event,roles}.ts`, `packages/config/src/{server,web}.ts`
@@ -231,7 +231,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: Vitest parses production-like web/api/collab/worker configs; failure: missing master key, invalid URL, unknown role and oversized JSON each return typed startup/config errors. Evidence `<attemptDir>/task-2-ai-infinite-canvas-platform.json`
   Commit: Y | `feat(contracts): add shared typed boundaries and config`
 
-- [ ] 3. Establish Drizzle/PostgreSQL schema ownership and migration safety
+- [x] 3. Establish Drizzle/PostgreSQL schema ownership and migration safety
   What to do / Must NOT do: Create the Drizzle client, migration runner/lock, transaction helper, UUIDv7/timestamptz conventions, schema-version table and Testcontainers fixture. Add empty-to-head and production-shaped migration tests plus startup refusal on incompatible schema. Do not run unbounded data backfills at startup or hide generated SQL.
   Parallelization: Wave 1 | Depends on: 1, 2, 74
   References: `.omo/drafts/ai-infinite-canvas-platform.md` Decisions 30-32 and 67; pinned Postgres.js and Drizzle Kit sources in `docs/dependency-provenance.md`; planned `packages/db/src/{client,schema,index,transaction}.ts`, `packages/db/drizzle/`, `packages/testkit/src/postgres.ts`
@@ -239,7 +239,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: migrate fresh PostgreSQL to head and rerun idempotently; failure: hold the migration lock and present a future schema version, asserting startup refusal and unchanged database. Evidence `<attemptDir>/task-3-ai-infinite-canvas-platform.log`
   Commit: Y | `feat(db): add migration-safe PostgreSQL foundation`
 
-- [ ] 4. Implement local Better Auth sessions and one-time Admin setup
+- [x] 4. Implement local Better Auth sessions and one-time Admin setup
   What to do / Must NOT do: Add local email/password accounts, secure database sessions/cookies, exact trusted origins, CSRF/session rotation, short-lived one-use Setup Token and disabled-user/session revocation. Never expose hashes/tokens, leave setup active after success or couple this task to OIDC.
   Parallelization: Wave 1 | Depends on: 2, 3, 74
   References: `.omo/drafts/ai-infinite-canvas-platform.md` Decisions 14 and 60; Better Auth `v1.6.23` pinned documentation in `docs/dependency-provenance.md`; planned `packages/auth/src/local/`, `apps/api/src/modules/auth/`, `apps/web/src/routes/setup/`
@@ -247,7 +247,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: initialize and rotate a local session; failure: reuse Setup Token, stale cookie, CSRF, untrusted Origin and disabled user fail closed. Evidence `<attemptDir>/task-4-ai-infinite-canvas-platform.zip`
   Commit: Y | `feat(auth): add local identity and one-time setup`
 
-- [ ] 5. Centralize organization/project authorization, revocation and immutable audit
+- [x] 5. Centralize organization/project authorization, revocation and immutable audit
   What to do / Must NOT do: Implement one authorization service for global Admin/Member and project Owner/Editor/Viewer, active-organization membership, last-Owner invariant, ACL versioning, service-to-service actor context and append-only audit/outbox helpers. Every REST, WebSocket ticket, job, signed URL, plugin and admin operation must call it. Do not rely on frontend visibility or duplicate policy logic.
   Parallelization: Wave 1 | Depends on: 2, 4, 74
   References: `.omo/drafts/ai-infinite-canvas-platform.md` Decisions 15, 50 and 54; planned `packages/authorization/src/{policy,matrix,revocation}.ts`, `packages/audit/src/`, `apps/api/src/plugins/actor-context.ts`
@@ -255,7 +255,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: Owner-to-Editor policy transition increments ACL version and all fake adapters consume the same decision; failure: Viewer mutation, removed-member policy, stale service actor and cross-project ID return non-disclosing denial without claiming not-yet-built REST/WS/job/S3/plugin integration. Evidence `<attemptDir>/task-5-ai-infinite-canvas-platform.json`
   Commit: Y | `feat(authz): unify project policy and audit events`
 
-- [ ] 6. Create Docker Compose, Caddy, health checks and AGPL delivery baseline
+- [x] 6. Create Docker Compose, Caddy, health checks and AGPL delivery baseline
   What to do / Must NOT do: Build only digest-locked Node/Caddy/PostgreSQL/Valkey/MinIO images and Compose services for web/api/collab/worker and dependencies, with external-dependency profiles, persistent volumes, health/readiness, graceful shutdown, resource limits, Valkey AOF `noeviction`, secret files and non-root users. Add AGPL license, modification/source notices and source-link endpoint. Do not claim single-node HA or embed secrets.
   Parallelization: Wave 1 | Depends on: 1, 2, 74
   References: Fixed execution contracts; `.omo/drafts/ai-infinite-canvas-platform.md` Decisions 4, 24, 32, 34 and 59; planned `compose.yaml`, `deploy/caddy/Caddyfile`, `Dockerfile`, `LICENSE`, `NOTICE.md`
@@ -647,7 +647,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: clean install, prior-version fixture upgrade, rollback and source retrieval; failure: incompatible DB/plugin/template, missing notice/source, vulnerable/forbidden license, corrupt backup/image and dirty broad staging block release with no data mutation. Evidence `<attemptDir>/task-54-ai-infinite-canvas-platform.zip`
   Commit: Y | `chore(release): add verified deployment and compliance gates`
 
-- [ ] 55. Vendor the pinned canvas reference with license provenance
+- [x] 55. Vendor the pinned canvas reference with license provenance
   What to do / Must NOT do: Fetch only `https://github.com/Xonline-Tech/infinite-canvas.git@d58b989c4f7e21a313e4eeddb93a9702c21520af`, verify commit/tree/blob identities, copy only files needed by later references into `vendor/reference/infinite-canvas/`, and record source path/blob SHA-256/license/copyright/destination/modification in `THIRD_PARTY.yml`. Do not copy from any developer-local checkout, include unrelated reference code or lose AGPL notices.
   Parallelization: Wave 1 | Depends on: 1, 74
   References: Fixed execution contracts > Reproducible source and toolchain; reference `LICENSE` at the pinned commit; planned `vendor/reference/infinite-canvas/`, `THIRD_PARTY.yml`, `scripts/verify-third-party.ts`
@@ -799,7 +799,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: set org default then project/user override and new channel price/rate; failure: stale version edit, float/negative/overflow, missing override reason and Member access fail without changing effective historical settlement. Evidence `<attemptDir>/task-73-ai-infinite-canvas-platform.zip`
   Commit: Y | `feat(admin): add quota and pricing controls`
 
-- [ ] 74. Enforce evidence provenance and the canonical execution DAG
+- [x] 74. Enforce evidence provenance and the canonical execution DAG
   What to do / Must NOT do: Implement pre-commit staged-tree and post-commit final receipts, `verify:fresh` isolated cache wrapper, and `planning/execution-dag.json` expansion for implicit task-74 plus vendor-reference task-55 edges. Bootstrap task 1 evidence is imported once with archive/resolver-input hashes. Do not accept filenames/summaries, remote/Turbo cache hits, commit/tree mismatch or manually maintained Blocks.
   Parallelization: Wave 1 | Depends on: 1
   References: Fixed execution contracts > Evidence and canonical DAG; planned `planning/execution-dag.json`, `packages/testkit/src/evidence/`, `scripts/{evidence,plan-lint}.ts`

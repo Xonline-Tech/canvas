@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { resolve } from "node:path";
 import postgres from "postgres";
 import {
+  CURRENT_SCHEMA_VERSION,
   runMigrations,
   SchemaReaderTooOldError,
 } from "../../packages/db/src/index";
@@ -97,9 +98,10 @@ test("valid future state with matching minimum reader reports reader too old", a
     await runMigrations({ databaseUrl: fixture.databaseUrl, migrationsFolder });
     const sql = postgres(fixture.databaseUrl.reveal(), { max: 1 });
     try {
+      const futureVersion = CURRENT_SCHEMA_VERSION + 1;
       await sql`
         update canvas_schema_version
-        set version = 3, minimum_reader_version = 3
+        set version = ${futureVersion}, minimum_reader_version = ${futureVersion}
         where singleton_id = 1
       `;
 
@@ -112,7 +114,12 @@ test("valid future state with matching minimum reader reports reader too old", a
       >`
         select version, minimum_reader_version from canvas_schema_version
       `;
-      expect(rows).toEqual([{ version: 3, minimum_reader_version: 3 }]);
+      expect(rows).toEqual([
+        {
+          version: futureVersion,
+          minimum_reader_version: futureVersion,
+        },
+      ]);
     } finally {
       await sql.end({ timeout: 5 });
     }
