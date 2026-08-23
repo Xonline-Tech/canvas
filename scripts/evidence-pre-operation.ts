@@ -27,7 +27,7 @@ import {
 } from "../packages/testkit/src/evidence/runtime";
 import {
   assertPreparedSource,
-  deriveOwnedFiles,
+  deriveCommittedOwnedFiles,
   prepareSource,
 } from "../packages/testkit/src/evidence/source";
 import {
@@ -79,7 +79,7 @@ export const runPreOperation = (
     const owned =
       sourceBase === undefined
         ? explicitOwned
-        : deriveOwnedFiles(root, sourceBase);
+        : deriveCommittedOwnedFiles(root, sourceBase);
     if (
       sourceBase !== undefined &&
       explicitOwned.length > 0 &&

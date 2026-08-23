@@ -77,6 +77,7 @@ export const buildPreReceipt = (options: PreReceiptOptions): PreReceipt => {
   );
   const failingFirstCommand =
     options.task === 55 ||
+    options.task === 5 ||
     options.task === 3 ||
     options.task === 4 ||
     options.task === 6

@@ -4,5 +4,10 @@
     "composite": true,
     "tsBuildInfoFile": "../../.task1-tmp/tsbuildinfo/audit.tsbuildinfo"
   },
-  "include": ["src"]
+  "include": [
+    "src/index.ts",
+    "src/envelope.ts",
+    "src/redaction.ts",
+    "src/transaction.ts"
+  ]
 }

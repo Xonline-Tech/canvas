@@ -70,6 +70,28 @@ export const deriveOwnedFiles = (
   return owned;
 };
 
+export const deriveCommittedOwnedFiles = (
+  root: string,
+  requestedBase: string,
+): readonly string[] => {
+  const sourceBase = git(root, ["rev-parse", `${requestedBase}^{commit}`]);
+  const changed = git(root, [
+    "diff",
+    "--name-only",
+    "--diff-filter=ACDMRTUXB",
+    sourceBase,
+    "HEAD",
+  ])
+    .split("\n")
+    .filter((path) => path.length > 0);
+  const owned = [...new Set([...changed, ...stagedPaths(root)])].sort();
+  if (owned.length === 0) {
+    throw new EvidenceError("boundary", "derived owned files are empty");
+  }
+  for (const path of owned) assertOwnedPath(root, path);
+  return owned;
+};
+
 const sortedStatus = (
   entries: readonly StatusEntry[],
 ): readonly StatusEntry[] =>
@@ -85,7 +107,15 @@ const assertDirtyExclusions = (root: string, capture: SourceCapture): void => {
       (entry) => !capture.ownedFiles.includes(entry.path),
     ),
   );
-  if (canonicalJson(actual) !== canonicalJson(capture.dirtyExclusions)) {
+  const expected = sortedStatus(capture.dirtyExclusions);
+  if (
+    actual.length !== expected.length ||
+    actual.some(
+      (entry, index) =>
+        entry.path !== expected[index]?.path ||
+        entry.status !== expected[index]?.status,
+    )
+  ) {
     throw new EvidenceError("receipt", "non-owned working state drifted");
   }
 };

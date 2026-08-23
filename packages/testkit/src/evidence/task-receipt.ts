@@ -63,11 +63,29 @@ const task55FailingArgv = [
   "tests/unit/evidence-task55.test.ts",
   "tests/unit/third-party-legal-contract.test.ts",
 ] as const;
+export const task5Argv = [
+  [
+    "bun",
+    "test",
+    "--timeout",
+    "120000",
+    "tests/unit/authorization-contracts.test.ts",
+    "tests/unit/authorization-matrix.test.ts",
+    "tests/unit/authorization-policy.test.ts",
+    "tests/unit/authorization-transitions.test.ts",
+    "packages/audit/src/audit.test.ts",
+    "packages/audit/src/transaction.test.ts",
+  ],
+  ["bun", "run", "check"],
+  ["bun", "run", "test:unit"],
+  ["bun", "run", "build"],
+] as const;
+const task5FailingArgv = task5Argv[0];
 
 const verifyArgv = (
   pre: PreReceipt,
   expected: readonly (readonly string[])[],
-  task: 3 | 4 | 6 | 55 | 74,
+  task: 3 | 4 | 5 | 6 | 55 | 74,
 ): void => {
   const actual = pre.commands.map((command) => command.argv);
   if (canonicalJson(actual) !== canonicalJson(expected)) {
@@ -81,7 +99,7 @@ const verifyArgv = (
 const verifyFailingFirst = (
   attemptDir: string,
   pre: PreReceipt,
-  task: 3 | 4 | 6,
+  task: 3 | 4 | 5 | 6,
 ): void => {
   const command = pre.failingFirstCommand;
   if (command === undefined) {
@@ -221,6 +239,31 @@ const verifyTask55 = (attemptDir: string, pre: PreReceipt): void => {
   }
 };
 
+const verifyTask5 = (attemptDir: string, pre: PreReceipt): void => {
+  verifyArgv(pre, task5Argv, 5);
+  verifyFailingFirst(attemptDir, pre, 5);
+  const command = pre.failingFirstCommand;
+  if (
+    command === undefined ||
+    canonicalJson(command.argv) !== canonicalJson(task5FailingArgv)
+  ) {
+    throw new EvidenceError(
+      "receipt",
+      "Task 5 failing-first command is missing",
+    );
+  }
+  const start = Date.parse(command.startedAtUtc);
+  const end = Date.parse(command.endedAtUtc);
+  const taskStart = Date.parse(pre.taskStartedAtUtc);
+  const firstCommandStart = Date.parse(pre.commands[0]?.startedAtUtc ?? "");
+  if (start < taskStart || end < start || end > firstCommandStart) {
+    throw new EvidenceError(
+      "receipt",
+      "Task 5 failing-first timestamps drifted",
+    );
+  }
+};
+
 export const verifyTaskReceipt = (
   attemptDir: string,
   pre: PreReceipt,
@@ -239,6 +282,7 @@ export const verifyTaskReceipt = (
   if (pre.task === 74) verifyArgv(pre, task74Argv, 74);
   if (pre.task === 3) verifyTask3(attemptDir, pre);
   if (pre.task === 4) verifyTask4(attemptDir, pre);
+  if (pre.task === 5) verifyTask5(attemptDir, pre);
   if (pre.task === 6) verifyTask6(attemptDir, pre);
   if (pre.task === 55) verifyTask55(attemptDir, pre);
 };

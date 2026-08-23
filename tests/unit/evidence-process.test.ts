@@ -1,9 +1,10 @@
 import { expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { runFresh } from "../../packages/testkit/src/evidence/fresh";
-import { runCommand } from "../../packages/testkit/src/evidence/git";
+import { git, runCommand } from "../../packages/testkit/src/evidence/git";
+import { assertCommittedSource } from "../../packages/testkit/src/evidence/source";
 
 test("command runner records and bounds a timed out process", () => {
   // Given
@@ -47,5 +48,31 @@ test("fresh runner exposes the verified Bun binary to workspace builds", () => {
     expect(evidence.exitCode).toBe(0);
   } finally {
     rmSync(temporaryRoot, { force: true, recursive: true });
+  }
+});
+
+test("committed source accepts schema-normalized dirty exclusions", () => {
+  // Given
+  const root = mkdtempSync(join(tmpdir(), "canvas-source-status-"));
+  try {
+    git(root, ["init"]);
+    git(root, ["config", "user.email", "evidence@example.invalid"]);
+    git(root, ["config", "user.name", "Evidence Test"]);
+    writeFileSync(join(root, "owned.txt"), "owned\n");
+    writeFileSync(join(root, "preserved.txt"), "before\n");
+    git(root, ["add", "owned.txt", "preserved.txt"]);
+    git(root, ["commit", "-m", "fixture"]);
+    writeFileSync(join(root, "preserved.txt"), "after\n");
+
+    // When / Then
+    expect(() =>
+      assertCommittedSource(root, {
+        sourceTree: git(root, ["rev-parse", "HEAD^{tree}"]),
+        ownedFiles: ["owned.txt"],
+        dirtyExclusions: [{ path: "preserved.txt", status: " M" }],
+      }),
+    ).not.toThrow();
+  } finally {
+    rmSync(root, { force: true, recursive: true });
   }
 });
