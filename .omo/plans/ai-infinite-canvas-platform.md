@@ -273,7 +273,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: Owner creates project and two canvases then Editor renames a canvas; failure: Viewer writes, member removes last Owner, cross-project canvas ID and deleted project ticket all fail. Evidence `<attemptDir>/task-7-ai-infinite-canvas-platform.json`
   Commit: Y | `feat(projects): add project and multi-canvas domain`
 
-- [ ] 8. Implement private S3 object registry and multipart upload finalization
+- [~] 8. Implement private S3 object registry and multipart upload finalization
   What to do / Must NOT do: Create `storage_objects`, S3/MinIO adapter, project key builder, multipart presign/finalize, checksum/MIME/size sniffing and isolated bounded media probe enforcing every byte/dimension/cumulative-decode/video/probe/concurrency limit before finalize; add encryption metadata/orphan reconciliation. Task 57 owns delivery. Do not trust client metadata, decode outside limits or finalize invalid/cross-project objects.
   Parallelization: Wave 2 | Depends on: 3, 5, 6, 7, 74
   References: `.omo/drafts/ai-infinite-canvas-platform.md` Decisions 3, 25 and 57; `vendor/reference/infinite-canvas/web/src/services/image-storage.ts`; planned `packages/media/src/storage/`, `apps/api/src/modules/storage/uploads/`, `packages/db/src/schema/storage.ts`

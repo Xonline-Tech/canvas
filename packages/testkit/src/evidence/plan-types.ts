@@ -6,6 +6,7 @@ export type TaskId = z.infer<typeof taskIdSchema>;
 export const dagNodeSchema = z.object({
   id: taskIdSchema,
   phase: z.number().int().min(1).max(14),
+  status: z.enum(["pending", "passed", "blocked"]),
   dependsOn: z.array(taskIdSchema),
   blocks: z.array(taskIdSchema),
 });
@@ -41,6 +42,7 @@ export type ExecutionState = z.infer<typeof executionStateSchema>;
 export type ParsedTask = {
   readonly id: TaskId;
   readonly phase: number;
+  readonly status: "pending" | "passed" | "blocked";
   readonly tableDependencies: readonly TaskId[];
   readonly bodyDependencies: readonly TaskId[];
   readonly referencesVendor: boolean;

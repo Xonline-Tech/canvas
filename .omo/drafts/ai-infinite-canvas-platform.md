@@ -277,6 +277,7 @@ independent:
 - Real-container QA later replaced nondeterministic Ryuk startup with the Decision 67 explicit label-scoped lifecycle; this changes test resource ownership mechanics only, not Task 3 database behavior or scheduling.
 - Previous plan SHA-256 `24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30` is archived at `planning/plan-revisions/24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30.md`; historical receipts resolve by that exact SHA while new receipts bind the current plan.
 - Current amended plan metadata: 149348 bytes, SHA-256 `74186833ca52e296cc7bbb39f40682e0f635282b3cca12f5ccb29a2c44b64551`; 83 tasks, dependencies and 14 phases unchanged.
+- Blocked-state governance amendment: predecessor plan SHA-256 `cd0f91c6df309cb769321af0a6ed327d63182acf20a484422a30c26db27c947f` is archived at `planning/plan-revisions/cd0f91c6df309cb769321af0a6ed327d63182acf20a484422a30c26db27c947f.md`; current plan SHA-256 is `135d7ef3f6139268c831e2c74756b716764f11d72da45f2f74cbe13f5a9fa617`, with `[~]` Task 8 blocked and completed checkboxes preserved.
 
 ### Execution amendment: Task 4 containerized browser evidence
 - The user approved the exact official Playwright image and browser versions recorded in Decision 68 after the host proved unable to load Chromium without system libraries.

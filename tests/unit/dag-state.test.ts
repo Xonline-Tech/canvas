@@ -7,7 +7,9 @@ import {
 } from "../../packages/testkit/src/evidence/plan-types";
 import {
   buildDag,
+  calculateReadySet,
   parsePlan,
+  validateDispatch,
   validateExecutionState,
 } from "../../packages/testkit/src/index";
 
@@ -80,4 +82,29 @@ test("execution state rejects duplicate dispatch entries", () => {
   expect(() => validateExecutionState(dag, state)).toThrow(
     "duplicate dispatched task 74",
   );
+});
+
+test("blocked task and its dependents cannot dispatch while independent tasks can ready", () => {
+  const blocked = id(8);
+  const state = executionStateSchema.parse({
+    plan: "ai-infinite-canvas-platform",
+    tasks: dag.nodes.map((node) => ({
+      id: node.id,
+      status:
+        node.id === blocked
+          ? "blocked"
+          : (node.id >= id(1) && node.id <= id(7)) || node.id === id(74)
+            ? "passed"
+            : "pending",
+    })),
+    dispatch: [],
+  });
+
+  expect(calculateReadySet(dag, state)).toContain(id(10));
+  expect(calculateReadySet(dag, state)).toContain(id(78));
+  expect(calculateReadySet(dag, state)).not.toContain(id(9));
+  expect(calculateReadySet(dag, state)).not.toContain(id(57));
+  expect(() =>
+    validateDispatch(dag, new Set([id(7), id(74)]), [id(9)]),
+  ).toThrow("blocked dependency");
 });

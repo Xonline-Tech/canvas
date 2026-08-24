@@ -58,6 +58,20 @@ test("current plan SHA resolves without an archive", () => {
   });
 });
 
+test("changed current plan resolves its exact previous archive", () => {
+  withRevisionFixture((root, digest, source) => {
+    writeFileSync(
+      resolve(root, `planning/plan-revisions/${digest}.md`),
+      source,
+    );
+
+    const revision = resolvePlanRevision(root, "canvas", digest);
+
+    expect(revision.sha256).toBe(digest);
+    expect(revision.path).toBe(`planning/plan-revisions/${digest}.md`);
+  });
+});
+
 test("plan revision resolver rejects missing, mismatched, and symlink archives", () => {
   withRevisionFixture((root, digest, source) => {
     // Given / When / Then

@@ -54,6 +54,7 @@ export const buildDag = (plan: ParsedPlan): ExecutionDag => {
   const nodes = plan.tasks.map((task) => ({
     id: task.id,
     phase: task.phase,
+    status: task.status,
     dependsOn: [...(dependencies.get(task.id) ?? [])],
     blocks: [
       ...sorted(
@@ -92,6 +93,43 @@ const reaches = (dag: ExecutionDag, from: TaskId, target: TaskId): boolean => {
   return false;
 };
 
+const hasBlockedDependency = (
+  dag: ExecutionDag,
+  id: TaskId,
+  seen = new Set<TaskId>(),
+): boolean => {
+  if (seen.has(id)) return false;
+  seen.add(id);
+  const node = dag.nodes.find((candidate) => candidate.id === id);
+  if (node === undefined) return false;
+  return node.dependsOn.some(
+    (dependency) =>
+      dag.nodes.find((candidate) => candidate.id === dependency)?.status ===
+        "blocked" || hasBlockedDependency(dag, dependency, seen),
+  );
+};
+
+export const calculateReadySet = (
+  dag: ExecutionDag,
+  state: ExecutionState,
+): readonly TaskId[] => {
+  const statuses = new Map(state.tasks.map((task) => [task.id, task.status]));
+  const passed = new Set(
+    state.tasks
+      .filter((task) => task.status === "passed")
+      .map((task) => task.id),
+  );
+  return dag.nodes
+    .filter(
+      (node) =>
+        statuses.get(node.id) === "pending" &&
+        node.status !== "blocked" &&
+        !hasBlockedDependency(dag, node.id) &&
+        node.dependsOn.every((dependency) => passed.has(dependency)),
+    )
+    .map((node) => node.id);
+};
+
 export const validateDispatch = (
   dag: ExecutionDag,
   passed: ReadonlySet<TaskId>,
@@ -107,6 +145,9 @@ export const validateDispatch = (
     const node = byId.get(id);
     if (node === undefined)
       throw new EvidenceError("dag", `unknown dispatched task ${id}`);
+    if (node.status === "blocked" || hasBlockedDependency(dag, id)) {
+      throw new EvidenceError("dag", `task ${id} has blocked dependency`);
+    }
     const unsatisfied = node.dependsOn.filter(
       (dependency) => !passed.has(dependency),
     );
@@ -142,7 +183,35 @@ export const validateExecutionState = (
       .map((task) => task.id),
   );
   const byId = new Map(dag.nodes.map((node) => [node.id, node]));
+  for (const id of state.dispatch) {
+    const status = statuses.get(id);
+    if (status !== "ready" && status !== "running") {
+      throw new EvidenceError(
+        "dag",
+        `dispatched task ${id} is not ready or running`,
+      );
+    }
+  }
   for (const task of state.tasks) {
+    const node = byId.get(task.id);
+    if (node === undefined)
+      throw new EvidenceError("dag", `unknown execution task ${task.id}`);
+    if (
+      node.status === "blocked" &&
+      (task.status === "passed" ||
+        task.status === "ready" ||
+        task.status === "running")
+    ) {
+      throw new EvidenceError("dag", `task ${task.id} must remain blocked`);
+    }
+    if (
+      (task.status === "passed" ||
+        task.status === "ready" ||
+        task.status === "running") &&
+      hasBlockedDependency(dag, task.id)
+    ) {
+      throw new EvidenceError("dag", `task ${task.id} has blocked dependency`);
+    }
     if (
       task.status !== "passed" &&
       task.status !== "ready" &&
@@ -150,9 +219,6 @@ export const validateExecutionState = (
     ) {
       continue;
     }
-    const node = byId.get(task.id);
-    if (node === undefined)
-      throw new EvidenceError("dag", `unknown execution task ${task.id}`);
     if (
       dag.nodes.some(
         (candidate) =>
@@ -171,15 +237,6 @@ export const validateExecutionState = (
       throw new EvidenceError(
         "dag",
         `task ${task.id} has unsatisfied dependencies: ${unsatisfied.join(",")}`,
-      );
-    }
-  }
-  for (const id of state.dispatch) {
-    const status = statuses.get(id);
-    if (status !== "ready" && status !== "running") {
-      throw new EvidenceError(
-        "dag",
-        `dispatched task ${id} is not ready or running`,
       );
     }
   }

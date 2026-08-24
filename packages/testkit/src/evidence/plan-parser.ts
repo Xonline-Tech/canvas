@@ -10,7 +10,8 @@ import {
 } from "./plan-types";
 
 const planSlug = "ai-infinite-canvas-platform" as const;
-const taskHeading = /^- \[[ x]\] (\d+)\. .+$/gm;
+const taskHeading = /^- \[([ x~])\] (\d+)\. .+$/gm;
+const unknownTaskHeading = /^- \[([^\]])\] (\d+)\. .+$/gm;
 const tableRow = /^\| (\d+) \| ([^|]+) \|$/gm;
 const bodyFields =
   / {2}Parallelization: Wave (\d+) \| Depends on: ([^\n]+)\n {2}References: ([^\n]+)/;
@@ -68,10 +69,20 @@ const parseTable = (source: string): ReadonlyMap<TaskId, readonly TaskId[]> => {
 const parseBodies = (
   source: string,
 ): ReadonlyMap<TaskId, Omit<ParsedTask, "tableDependencies">> => {
+  for (const match of source.matchAll(unknownTaskHeading)) {
+    const marker = match[1];
+    if (marker !== " " && marker !== "x" && marker !== "~") {
+      throw new EvidenceError(
+        "plan",
+        `unknown task checkbox marker: ${marker}`,
+      );
+    }
+  }
   const headings = [...source.matchAll(taskHeading)];
   const tasks = new Map<TaskId, Omit<ParsedTask, "tableDependencies">>();
   for (const [index, heading] of headings.entries()) {
-    const idText = heading[1];
+    const marker = heading[1];
+    const idText = heading[2];
     const start = heading.index;
     if (idText === undefined || start === undefined) continue;
     const end = headings[index + 1]?.index ?? source.length;
@@ -94,6 +105,8 @@ const parseBodies = (
     tasks.set(id, {
       id,
       phase: Number(phaseText),
+      status:
+        marker === "x" ? "passed" : marker === "~" ? "blocked" : "pending",
       bodyDependencies: parseDependencies(dependencies),
       referencesVendor: references.includes(
         "vendor/reference/infinite-canvas/",

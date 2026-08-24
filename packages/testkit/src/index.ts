@@ -1,5 +1,6 @@
 export {
   buildDag,
+  calculateReadySet,
   validateDispatch,
   validateExecutionState,
 } from "./evidence/dag";

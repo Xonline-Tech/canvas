@@ -59,6 +59,21 @@ test("completed task headings remain canonical DAG nodes", () => {
   expect(buildDag(plan).nodes).toHaveLength(83);
 });
 
+test("blocked task headings remain canonical nodes and reject unknown markers", () => {
+  const blockedPlan = mutatedPlan((source) => source);
+  const parsed = parsePlan(blockedPlan);
+  expect(parsed.tasks).toHaveLength(83);
+  expect(
+    parsed.tasks.find((task) => task.id === taskIdSchema.parse(8))?.status,
+  ).toBe("blocked");
+  rmSync(resolve(blockedPlan, ".."), { force: true, recursive: true });
+
+  rejectMutation(
+    (source) => source.replace("- [~] 8.", "- [?] 8."),
+    "unknown task checkbox marker",
+  );
+});
+
 test("plan parser rejects missing, duplicate, malformed, drifted, and cyclic nodes", () => {
   // Given / When / Then
   rejectMutation(
