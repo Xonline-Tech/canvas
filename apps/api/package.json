@@ -9,6 +9,7 @@
     "@canvas/auth": "workspace:*",
     "@canvas/contracts": "workspace:*",
     "@canvas/db": "workspace:*",
+    "@canvas/media": "workspace:*",
     "@canvas/projects": "workspace:*",
     "fastify": "5.12.0",
     "zod": "4.4.3"

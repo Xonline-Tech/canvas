@@ -7,6 +7,7 @@
     "build": "\"$BUN_EXE\" --version && \"$BUN_EXE\" build src/index.ts --outdir dist --target bun --packages external"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1116.0",
     "@canvas/contracts": "workspace:*",
     "testcontainers": "11.5.1"
   }

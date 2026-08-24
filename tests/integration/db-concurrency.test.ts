@@ -25,7 +25,7 @@ test("concurrent migration runners serialize to one metadata row", async () => {
       `;
 
       // Then
-      expect(rows).toEqual([{ count: "5" }]);
+      expect(rows).toEqual([{ count: "6" }]);
     } finally {
       await sql.end({ timeout: 5 });
     }
@@ -51,7 +51,7 @@ test("migration proceeds after advisory lock holder connection dies", async () =
       const rows = await sql<{ readonly count: string }[]>`
         select count(*)::text as count from __drizzle_migrations
       `;
-      expect(rows).toEqual([{ count: "5" }]);
+      expect(rows).toEqual([{ count: "6" }]);
     } finally {
       await sql.end({ timeout: 5 });
     }

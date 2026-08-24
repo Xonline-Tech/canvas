@@ -22,12 +22,13 @@ export class DockerLifecycleError extends Error {
 export const fixtureLabels = (
   fixture: string,
   pid: number,
+  task = "3",
 ): Readonly<Record<string, string>> =>
   Object.freeze({
     [ownerLabel]: DOCKER_OWNER,
     [fixtureLabel]: fixture,
     [pidLabel]: String(pid),
-    "com.canvas.task": "3",
+    "com.canvas.task": task,
   });
 
 const recordPid = (record: OwnedDockerRecord): number | undefined => {

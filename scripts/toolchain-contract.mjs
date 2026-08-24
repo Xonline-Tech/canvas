@@ -1,4 +1,7 @@
 export const expectedDependencies = Object.freeze({
+  "@aws-sdk/client-s3": "3.1116.0",
+  "@aws-sdk/lib-storage": "3.1116.0",
+  "@aws-sdk/s3-request-presigner": "3.1115.0",
   "@biomejs/biome": "2.2.4",
   "@hocuspocus/server": "3.2.4",
   "@playwright/test": "1.55.0",

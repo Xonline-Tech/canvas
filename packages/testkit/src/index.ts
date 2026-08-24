@@ -14,6 +14,11 @@ export type {
 export { createPreReceipt, finalizeReceipt } from "./evidence/receipt";
 export { verifyReceiptData, verifyReceipts } from "./evidence/verify";
 export {
+  MINIO_TEST_IMAGE,
+  type MinioFixture,
+  startMinioFixture,
+} from "./minio";
+export {
   POSTGRES_TEST_IMAGE,
   type PostgresFixture,
   startPostgresFixture,

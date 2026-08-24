@@ -4,6 +4,7 @@ import { createCanvasOperations } from "./canvases";
 import { createMemberOperations } from "./members";
 import { createProjectOperations } from "./projects";
 
+export { requireAccess } from "./access";
 export * from "./types";
 
 export type ProjectServiceOptions = {

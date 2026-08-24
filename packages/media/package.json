@@ -2,7 +2,16 @@
   "name": "@canvas/media",
   "private": true,
   "type": "module",
+  "exports": "./src/index.ts",
   "scripts": {
-    "build": "\"$BUN_EXE\" --version && \"$BUN_EXE\" build src/index.ts --outdir dist"
+    "build": "\"$BUN_EXE\" --version && \"$BUN_EXE\" build src/index.ts --outdir dist --target bun --packages external"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1116.0",
+    "@aws-sdk/s3-request-presigner": "3.1115.0",
+    "@canvas/contracts": "workspace:*",
+    "@canvas/projects": "workspace:*",
+    "postgres": "3.4.9",
+    "zod": "4.4.3"
   }
 }

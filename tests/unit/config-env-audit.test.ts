@@ -13,6 +13,7 @@ const allowedRuntimeReaders = [
   "packages/testkit/src/evidence/fresh.ts",
   "packages/testkit/src/evidence/git.ts",
   "packages/testkit/src/postgres.ts",
+  "packages/testkit/src/minio.ts",
   "scripts/third-party/git-runtime.ts",
   "scripts/task4-browser-evidence.mjs",
   "tests/unit/config-env-audit.test.ts",

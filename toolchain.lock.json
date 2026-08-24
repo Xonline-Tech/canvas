@@ -5,6 +5,23 @@
     "sha256": "b7bf4b53a57c8dc3d1589222ce0a2af90210f720d2a8a79512a3e601b793590a",
     "binarySha256": "42e85e0158591bb3d1a2039c3b265fff96d5bb7c09c50cf11dea67adf11759c0"
   },
+  "packages": {
+    "@aws-sdk/client-s3": {
+      "version": "3.1116.0",
+      "registry": "https://registry.npmjs.org/@aws-sdk%2fclient-s3/3.1116.0",
+      "snapshot": "toolchain-resolution-inputs/npm/@aws-sdk_client-s3.json"
+    },
+    "@aws-sdk/lib-storage": {
+      "version": "3.1116.0",
+      "registry": "https://registry.npmjs.org/@aws-sdk%2flib-storage/3.1116.0",
+      "snapshot": "toolchain-resolution-inputs/npm/@aws-sdk_lib-storage.json"
+    },
+    "@aws-sdk/s3-request-presigner": {
+      "version": "3.1115.0",
+      "registry": "https://registry.npmjs.org/@aws-sdk%2fs3-request-presigner/3.1115.0",
+      "snapshot": "toolchain-resolution-inputs/npm/@aws-sdk_s3-request-presigner.json"
+    }
+  },
   "images": {
     "node": "node:24-bookworm-slim@sha256:3638d9a6fe4030bd716be989438248074489337ba3275657f93595428be4fc03",
     "postgres": "postgres:17-bookworm@sha256:84560e3b9c6874893fc4e2854f5dc3e7c1a37bc9d1dfd7a8c641310ae22ba5ad",

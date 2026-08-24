@@ -7,6 +7,7 @@ import {
   SecretValue,
 } from "../../packages/contracts/src/index";
 import { createDatabase, runMigrations } from "../../packages/db/src/index";
+import type { createStorageRegistry } from "../../packages/media/src/index";
 import { createProjectService } from "../../packages/projects/src/index";
 import { startPostgresFixture } from "../../packages/testkit/src/index";
 
@@ -26,7 +27,16 @@ export const projectFixtureIds = {
   viewerAccount: "0198bb0b-d192-7000-8000-000000000206",
 } as const;
 
-export const startProjectsAcceptanceFixture = async () => {
+export type ProjectsFixtureOptions = {
+  readonly storageRegistryFactory?: (input: {
+    readonly sql: ReturnType<typeof createDatabase>["sql"];
+    readonly organizationId: string;
+  }) => ReturnType<typeof createStorageRegistry>;
+};
+
+export const startProjectsAcceptanceFixture = async (
+  options: ProjectsFixtureOptions = {},
+) => {
   const fixture = await startPostgresFixture();
   await runMigrations({
     databaseUrl: fixture.databaseUrl,
@@ -67,6 +77,14 @@ export const startProjectsAcceptanceFixture = async () => {
     orgId: projectFixtureIds.org,
     baseUrl,
     trustedOrigins: [origin],
+    ...(options.storageRegistryFactory === undefined
+      ? {}
+      : {
+          storageRegistry: options.storageRegistryFactory({
+            sql: database.sql,
+            organizationId: projectFixtureIds.org,
+          }),
+        }),
   });
   const setup = await app.inject({
     method: "POST",

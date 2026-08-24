@@ -51,6 +51,21 @@ export const task7Argv = [
   ["bun", "run", "build"],
   ["bun", "run", "check"],
 ] as const;
+export const task8Argv = [
+  ["bun", "run", "plan:lint"],
+  ["bun", "run", "evidence:verify", "--", "--fixtures"],
+  ["bun", "run", "db:generate"],
+  ["bun", "run", "db:migrate:test"],
+  ["bun", "run", "test:integration", "--filter", "storage-upload"],
+  ["bun", "run", "check"],
+  ["bun", "run", "test:unit"],
+  ["bun", "run", "build"],
+  ["bun", "run", "check"],
+] as const;
+export const task8FailingArgv = [
+  "bun",
+  "scripts/task8-failing-first.ts",
+] as const;
 export const task7FailingArgv = [
   "bun",
   "test",
@@ -106,7 +121,7 @@ const task5FailingArgv = task5Argv[0];
 const verifyArgv = (
   pre: PreReceipt,
   expected: readonly (readonly string[])[],
-  task: 3 | 4 | 5 | 6 | 7 | 55 | 74,
+  task: 3 | 4 | 5 | 6 | 7 | 8 | 55 | 74,
 ): void => {
   const actual = pre.commands.map((command) => command.argv);
   if (canonicalJson(actual) !== canonicalJson(expected)) {
@@ -120,7 +135,7 @@ const verifyArgv = (
 const verifyFailingFirst = (
   attemptDir: string,
   pre: PreReceipt,
-  task: 3 | 4 | 5 | 6 | 7,
+  task: 3 | 4 | 5 | 6 | 7 | 8,
 ): void => {
   const command = pre.failingFirstCommand;
   if (command === undefined) {
@@ -322,5 +337,20 @@ export const verifyTaskReceipt = (
     if (pre.sourceBase === undefined) {
       throw new EvidenceError("receipt", "Task 7 sourceBase is required");
     }
+  }
+  if (pre.task === 8) {
+    verifyArgv(pre, task8Argv, 8);
+    verifyFailingFirst(attemptDir, pre, 8);
+    if (
+      pre.failingFirstCommand === undefined ||
+      canonicalJson(pre.failingFirstCommand.argv) !==
+        canonicalJson(task8FailingArgv)
+    )
+      throw new EvidenceError(
+        "receipt",
+        "Task 8 failing-first argv is not exact",
+      );
+    if (pre.sourceBase === undefined)
+      throw new EvidenceError("receipt", "Task 8 sourceBase is required");
   }
 };

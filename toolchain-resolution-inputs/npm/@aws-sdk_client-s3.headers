@@ -1,0 +1,20 @@
+HTTP/2 200 
+date: Mon, 24 Aug 2026 07:22:31 GMT
+content-type: application/json
+cf-ray: a3009b392aa02f7b-LAX
+cf-cache-status: HIT
+accept-ranges: bytes
+access-control-allow-origin: *
+age: 106
+cache-control: public, max-age=300
+etag: "e1d517b8365e2883ede4346b2625c6ed"
+last-modified: Fri, 21 Aug 2026 19:08:42 GMT
+server: cloudflare
+vary: accept-encoding, accept
+set-cookie: __cf_bm=DzWsOMgEksKGJtn0WlMhtw2kYrcjdTN.Xrof3FGG9xs-1787556151.2337067-1.0.1.1-u9PEOmksiqi_PuHRdYWOFXVFFQFw.quYwNBKoV5pPNVeouJDIY3AhDLnLS5qytXhLtwwaQRBIXyJzyIIK667dfuAqqS1deTVd8ZwVQTU9Kx5iSjRM0V1upc08gRVUOYH; HttpOnly; SameSite=None; Secure; Path=/; Domain=npmjs.org; Expires=Mon, 24 Aug 2026 07:52:31 GMT
+
+
+x-task1-source-url: https://registry.npmjs.org/@aws-sdk/client-s3
+x-task1-body-sha256: 5dc3c7de98dda3944d5d3f1eba9a8b8d81b43474f914d3826541dd7739cbe604
+:status: 200
+etag: "5dc3c7de98dda3944d5d3f1eba9a8b8d81b43474f914d3826541dd7739cbe604"

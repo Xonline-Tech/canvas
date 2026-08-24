@@ -4,7 +4,7 @@ status: complete
 intent: clear
 review_required: false
 plan_path: .omo/plans/ai-infinite-canvas-platform.md
-plan_sha256: bd139f834e91fcf428ccc5898bf3fe52b363762f965b1fbd76f780858a09416d
+plan_sha256: cd0f91c6df309cb769321af0a6ed327d63182acf20a484422a30c26db27c947f
 review_round_id: har-20260815-006-8ed8ce1d
 round_status: cancelled_to_standard
 pending-action: execute .omo/plans/ai-infinite-canvas-platform.md with start-work
@@ -132,6 +132,7 @@ approach: 在空仓库初始化 Bun/Turborepo TypeScript monorepo，依法复用
 66. 执行环境为无 AVX 的 Westmere 级 KVM vCPU；固定 Bun 1.2.21 标准构建在已验证字节的 AVX 指令处 SIGILL。用户明确批准改用同版本官方 `bun-linux-x64-baseline.zip`，固定 SHA-256 `b7bf4b53a57c8dc3d1589222ce0a2af90210f720d2a8a79512a3e601b793590a`；当前 CPU 满足其 SSE4.2 最低要求，不允许改用主机 Bun。
 67. 用户明确批准 Task 3 增补官方 `postgres@3.4.9` 与 `drizzle-kit@0.31.5`，保持与现有 `drizzle-orm@0.45.2` 兼容；生产继续使用 Node 24 LTS 以维持生态兼容性，运行时采用 `drizzle-orm/postgres-js`，迁移专用客户端固定 `max=1`。Docker 初始延期后已用于真实验收；因标准 Ryuk 启动在该执行环境中被独立 QA 证实不稳定，Task 3 测试进程明确采用进程级 `TESTCONTAINERS_RYUK_DISABLED=true`，并以 `/usr/bin/docker` 固定 argv、任务/所有者/PID 标签、启动时仅清理死亡所有者记录、信号处理与 `finally` 精确清理的显式 reaper 取代。禁止主机 PostgreSQL、模拟 Compose、全局 prune 或删除并发存活/无关 Docker 资源。
 68. 用户批准 Task 4 使用官方 `mcr.microsoft.com/playwright:v1.55.0-noble` linux/amd64 OCI index `sha256:b27e719ecbfef153e13fd24e8341736733bf2658b229677eb21ff57ff5d7fb29`、amd64 child `sha256:ffc33305f7b4b04057ae4a0caa70aad4fde87454fb403a1a22e7f931707dfcf9`，固定 Chromium revision 1187 / Chrome 140.0.7339.16。浏览器作为非 root `pwuser` 在任务标签容器中运行，通过进程级 CDP endpoint 连接；不得安装主机库、使用主机浏览器或改变 Task 3 Docker 生命周期。
+69. Task 8 使用官方 AWS SDK v3 包的精确版本 `@aws-sdk/client-s3@3.1116.0`、`@aws-sdk/lib-storage@3.1116.0`、`@aws-sdk/s3-request-presigner@3.1115.0`。这些版本来自官方 npm registry 的版本锁定端点，发布元数据指向 `aws/aws-sdk-js-v3` 且包含 npm 签名与 tarball integrity；原始响应和 headers 按字节归档在 `toolchain-resolution-inputs/npm/`，依赖版本、来源 URL 和快照路径绑定在 `toolchain.lock.json` 与 `docs/dependency-provenance.md`。Task 8 必须使用 `forcePathStyle: true`、`HeadObject` 的 `ChecksumMode: "ENABLED"`，不得引入替代 S3 客户端、浏览器交付 URL 或未冻结解码依赖。
 
 ## Scope IN
 1. B/S 全栈平台、单组织账号体系、项目与成员权限；一个项目包含多个独立画布。
@@ -167,7 +168,7 @@ phase: task4_recovery_plan_approved_pending_digest_binding
 workspace_root: /home/code/Repository/github.com/Xonline-Tech/canvas
 runtime_home: null
 target: .omo/plans/ai-infinite-canvas-platform.md
-plan_sha256: bd139f834e91fcf428ccc5898bf3fe52b363762f965b1fbd76f780858a09416d
+plan_sha256: cd0f91c6df309cb769321af0a6ed327d63182acf20a484422a30c26db27c947f
 prior_review_plan_sha256: 74186833ca52e296cc7bbb39f40682e0f635282b3cca12f5ccb29a2c44b64551
 review_round_id: har-20260815-006-8ed8ce1d
 round_status: cancelled_to_standard

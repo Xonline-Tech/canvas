@@ -65,7 +65,7 @@ test("fresh database migrates to head and reruns idempotently", async () => {
       expect(rows).toEqual([
         {
           version: CURRENT_SCHEMA_VERSION,
-          migration_id: "0198bb0b-d192-7000-8000-000000000006",
+          migration_id: "0198bb0b-d192-7000-8000-000000000007",
         },
       ]);
       expect(migrationTable).toEqual([{ relation: "__drizzle_migrations" }]);
@@ -89,6 +89,10 @@ test("fresh database migrates to head and reruns idempotently", async () => {
         {
           hash: "6919de7abcbdfb24146389e306eec600d6d2154916aad10259a6dcd5b4a5728e",
           created_at: "1787494781493",
+        },
+        {
+          hash: "cdfce0dd69de6585070a4bbadc481b35bb9e30950f849db8566d2c677673a401",
+          created_at: "1787553097587",
         },
       ]);
     } finally {
