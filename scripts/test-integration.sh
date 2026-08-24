@@ -11,6 +11,7 @@ compose_smoke=false
 auth_local=false
 projects=false
 storage_upload=false
+prompts=false
 migrations_only=false
 
 while [ "$#" -gt 0 ]; do
@@ -22,6 +23,7 @@ while [ "$#" -gt 0 ]; do
         auth-local) auth_local=true ;;
         projects) projects=true ;;
         storage-upload) storage_upload=true ;;
+        prompts) prompts=true ;;
         compose-smoke) compose_smoke=true ;;
         *) printf 'unsupported integration package filter: %s\n' "$2" >&2; exit 2 ;;
       esac
@@ -57,6 +59,10 @@ fi
 
 if [ "$storage_upload" = true ]; then
   exec bun test --timeout 240000 tests/integration/storage-upload.test.ts
+fi
+
+if [ "$prompts" = true ]; then
+  exec bun test --timeout 240000 tests/integration/prompts.test.ts tests/integration/prompts-database.test.ts tests/integration/prompts-security.test.ts
 fi
 
 if [ "$migrations_only" = true ]; then

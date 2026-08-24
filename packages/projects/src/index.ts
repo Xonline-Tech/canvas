@@ -3,8 +3,11 @@ import type { Sql } from "postgres";
 import { createCanvasOperations } from "./canvases";
 import { createMemberOperations } from "./members";
 import { createProjectOperations } from "./projects";
+import { createPromptReadOperations } from "./prompt-reads";
+import { createPromptWriteOperations } from "./prompt-writes";
 
 export { requireAccess } from "./access";
+export * from "./prompt-types";
 export * from "./types";
 
 export type ProjectServiceOptions = {
@@ -27,5 +30,13 @@ export const createProjectService = (options: ProjectServiceOptions) =>
       () => options.clock.now().toISOString(),
       options.generateId,
     ),
+    prompts: Object.freeze({
+      ...createPromptReadOperations(options.sql),
+      ...createPromptWriteOperations(
+        options.sql,
+        () => options.clock.now().toISOString(),
+        options.generateId,
+      ),
+    }),
   });
 export type ProjectService = ReturnType<typeof createProjectService>;

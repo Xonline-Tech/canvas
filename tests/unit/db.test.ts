@@ -37,7 +37,7 @@ test("schema compatibility refuses a future schema version", () => {
   // Then
   expect(action).toThrow(SchemaVersionTooNewError);
   expect(action).toThrow(
-    "database schema version 7 exceeds supported version 6",
+    "database schema version 9 exceeds supported version 8",
   );
 });
 
@@ -55,7 +55,7 @@ test("schema compatibility refuses a reader below the database minimum", () => {
   // Then
   expect(action).toThrow(SchemaReaderTooOldError);
   expect(action).toThrow(
-    "database requires reader version 7 but application is 6",
+    "database requires reader version 9 but application is 8",
   );
 });
 
@@ -73,6 +73,6 @@ test("schema migration completion rejects an older database head", () => {
   // Then
   expect(action).toThrow(SchemaHeadMismatchError);
   expect(action).toThrow(
-    "database schema head 5 does not equal expected version 6",
+    "database schema head 7 does not equal expected version 8",
   );
 });

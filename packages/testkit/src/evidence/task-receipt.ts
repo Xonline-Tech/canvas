@@ -66,6 +66,26 @@ export const task8FailingArgv = [
   "bun",
   "scripts/task8-failing-first.ts",
 ] as const;
+export const task10Argv = [
+  ["bun", "run", "plan:lint"],
+  ["bun", "run", "evidence:verify", "--", "--fixtures"],
+  ["bun", "run", "db:generate"],
+  ["bun", "run", "db:migrate:test"],
+  ["bun", "run", "test:integration", "--filter", "prompts"],
+  ["bun", "run", "check"],
+  ["bun", "run", "test:unit"],
+  ["bun", "run", "build"],
+  ["bun", "run", "check"],
+] as const;
+export const task10FailingArgv = [
+  "bun",
+  "test",
+  "--timeout",
+  "240000",
+  "tests/integration/prompts.test.ts",
+  "tests/integration/prompts-database.test.ts",
+  "tests/unit/prompts-openapi.test.ts",
+] as const;
 export const task7FailingArgv = [
   "bun",
   "test",
@@ -121,7 +141,7 @@ const task5FailingArgv = task5Argv[0];
 const verifyArgv = (
   pre: PreReceipt,
   expected: readonly (readonly string[])[],
-  task: 3 | 4 | 5 | 6 | 7 | 8 | 55 | 74,
+  task: 3 | 4 | 5 | 6 | 7 | 8 | 10 | 55 | 74,
 ): void => {
   const actual = pre.commands.map((command) => command.argv);
   if (canonicalJson(actual) !== canonicalJson(expected)) {
@@ -135,7 +155,7 @@ const verifyArgv = (
 const verifyFailingFirst = (
   attemptDir: string,
   pre: PreReceipt,
-  task: 3 | 4 | 5 | 6 | 7 | 8,
+  task: 3 | 4 | 5 | 6 | 7 | 8 | 10,
 ): void => {
   const command = pre.failingFirstCommand;
   if (command === undefined) {
@@ -210,6 +230,20 @@ const verifyTask3 = (attemptDir: string, pre: PreReceipt): void => {
     throw new EvidenceError(
       "receipt",
       "Task 3 explicit Docker lifecycle evidence is missing",
+    );
+  }
+};
+
+const verifyTask10Database = (pre: PreReceipt): void => {
+  if (
+    pre.databaseEvidence === undefined ||
+    pre.databaseEvidence.lifecycleMode !== "explicit-label-reaper-v1" ||
+    pre.databaseEvidence.ryukDisabled !== true ||
+    pre.databaseEvidence.dockerCli !== "/usr/bin/docker"
+  ) {
+    throw new EvidenceError(
+      "receipt",
+      "Task 10 explicit Docker lifecycle evidence is missing",
     );
   }
 };
@@ -352,5 +386,21 @@ export const verifyTaskReceipt = (
       );
     if (pre.sourceBase === undefined)
       throw new EvidenceError("receipt", "Task 8 sourceBase is required");
+  }
+  if (pre.task === 10) {
+    verifyArgv(pre, task10Argv, 10);
+    verifyFailingFirst(attemptDir, pre, 10);
+    if (
+      pre.failingFirstCommand === undefined ||
+      canonicalJson(pre.failingFirstCommand.argv) !==
+        canonicalJson(task10FailingArgv)
+    )
+      throw new EvidenceError(
+        "receipt",
+        "Task 10 failing-first argv is not exact",
+      );
+    if (pre.sourceBase === undefined)
+      throw new EvidenceError("receipt", "Task 10 sourceBase is required");
+    verifyTask10Database(pre);
   }
 };

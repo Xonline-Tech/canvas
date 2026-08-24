@@ -43,6 +43,20 @@
       "when": 1787553097587,
       "tag": "0005_schema_version",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1787563137133,
+      "tag": "0006_schema_version",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1787567433469,
+      "tag": "0007_prompt_reference_immutability",
+      "breakpoints": true
     }
   ]
 }

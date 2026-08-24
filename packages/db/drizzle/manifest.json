@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "migrationsSchema": "public",
   "migrationsTable": "__drizzle_migrations",
-  "journalSha256": "b2aceb5362ecc6739e35ed7aa191ceef08d7387c8d9fe5bb8735717feb9b572c",
+  "journalSha256": "7d0985b5dea928e1896a82afe6f309542ece8e4ae24ceda373f4dd48211df3ea",
   "migrations": [
     {
       "index": 0,
@@ -74,6 +74,30 @@
       "createdAt": 1787553097587,
       "migrationId": "0198bb0b-d192-7000-8000-000000000007",
       "version": 6,
+      "minimumReaderVersion": 1
+    },
+    {
+      "index": 6,
+      "tag": "0006_schema_version",
+      "sqlFile": "0006_schema_version.sql",
+      "sqlSha256": "63d81c38b00712f0ce0dc16e60a9c5263774120c30fcf2d83f656f1b61df2091",
+      "snapshotFile": "meta/0006_snapshot.json",
+      "snapshotSha256": "5f9f1a31b89fc5b2384b8ab95558ce160281a08723330747578742d6888c4b8d",
+      "createdAt": 1787563137133,
+      "migrationId": "0198bb0b-d192-7000-8000-000000000008",
+      "version": 7,
+      "minimumReaderVersion": 1
+    },
+    {
+      "index": 7,
+      "tag": "0007_prompt_reference_immutability",
+      "sqlFile": "0007_prompt_reference_immutability.sql",
+      "sqlSha256": "433aadf66b1fda87e8076901b4ec0f3ca62897cb72bf7852361c21bf558c243b",
+      "snapshotFile": "meta/0007_snapshot.json",
+      "snapshotSha256": "2265147551df7bd4ade7a8df3ff5ca99b68775cfacd7d855e943e7901b30532e",
+      "createdAt": 1787567433469,
+      "migrationId": "0198bb0b-d192-7000-8000-000000000009",
+      "version": 8,
       "minimumReaderVersion": 1
     }
   ]

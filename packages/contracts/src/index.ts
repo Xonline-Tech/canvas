@@ -4,5 +4,7 @@ export * from "./event";
 export * from "./ids";
 export * from "./json";
 export * from "./openapi";
+export * from "./prompt";
+export * from "./prompt-response";
 export * from "./redaction";
 export * from "./roles";

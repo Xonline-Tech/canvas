@@ -55,10 +55,10 @@ test("validated older schema prefix migrates to the exact current head", async (
       expect(rows).toEqual([
         {
           version: CURRENT_SCHEMA_VERSION,
-          migration_id: "0198bb0b-d192-7000-8000-000000000007",
+          migration_id: "0198bb0b-d192-7000-8000-000000000009",
         },
       ]);
-      expect(metadata).toEqual([{ count: "6" }]);
+      expect(metadata).toEqual([{ count: "8" }]);
     } finally {
       await sql.end({ timeout: 5 });
     }
