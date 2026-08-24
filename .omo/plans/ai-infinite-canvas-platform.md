@@ -289,7 +289,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: upload image, reference it from two canvases, hide and restore; failure: mutate existing version, delete while referenced, cross-project read and duplicate finalize are rejected/idempotent. Evidence `<attemptDir>/task-9-ai-infinite-canvas-platform.json`
   Commit: Y | `feat(assets): add immutable project asset library`
 
-- [ ] 10. Add immutable prompt versions and project prompt library
+- [x] 10. Add immutable prompt versions and project prompt library
   What to do / Must NOT do: Implement prompts/prompt_versions/prompt_references with body, typed variables, metadata, immutable versions, project CRUD, stable cross-canvas references, soft deletion and restore. Node insertion must pin a version and display provenance. Do not let later edits silently change node meaning.
   Parallelization: Wave 2 | Depends on: 3, 5, 7, 74
   References: `.omo/drafts/ai-infinite-canvas-platform.md` Decisions 46 and 49; planned `packages/db/src/schema/prompts.ts`, `apps/api/src/modules/prompts/`, `packages/contracts/src/prompt.ts`

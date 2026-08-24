@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { check, integer, pgTable } from "drizzle-orm/pg-core";
 import { timestamptzColumn, uuidV7Check, uuidV7Column } from "./conventions";
 
-export const CURRENT_SCHEMA_VERSION = 8 as const;
+export const CURRENT_SCHEMA_VERSION = 10 as const;
 export const MINIMUM_READER_VERSION = 1 as const;
 export const SCHEMA_VERSION_SINGLETON_ID = 1 as const;
 

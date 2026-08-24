@@ -83,7 +83,8 @@ export const buildPreReceipt = (options: PreReceiptOptions): PreReceipt => {
     options.task === 6 ||
     options.task === 7 ||
     options.task === 8 ||
-    options.task === 10
+    options.task === 10 ||
+    options.task === 78
       ? failingFirstCommandSchema.parse(
           JSON.parse(
             readContainedText(

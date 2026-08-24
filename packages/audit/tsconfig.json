@@ -5,9 +5,16 @@
     "tsBuildInfoFile": "../../.task1-tmp/tsbuildinfo/audit.tsbuildinfo"
   },
   "include": [
+    "src/checkpoint.ts",
     "src/index.ts",
     "src/envelope.ts",
+    "src/event-actions.ts",
+    "src/events.ts",
+    "src/integrity.ts",
     "src/redaction.ts",
-    "src/transaction.ts"
+    "src/retention.ts",
+    "src/stored-integrity.ts",
+    "src/transaction.ts",
+    "src/writer.ts"
   ]
 }

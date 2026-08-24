@@ -1,0 +1,63 @@
+export const AUDIT_EVENT_ACTIONS = {
+  auth: [
+    "auth.login",
+    "auth.logout",
+    "auth.password_changed",
+    "auth.setup_completed",
+  ],
+  role: ["role.granted", "role.changed", "role.revoked"],
+  session: ["session.issued", "session.rotated", "session.revoked"],
+  oidc: ["oidc.linked", "oidc.unlinked", "oidc.login"],
+  project: ["project.created", "project.updated", "project.archived"],
+  library: ["library.created", "library.version_created", "library.hidden"],
+  publication: [
+    "publication.published",
+    "publication.hidden",
+    "publication.restored",
+  ],
+  provider: ["provider.created", "provider.updated", "provider.disabled"],
+  template: [
+    "template.created",
+    "template.version_created",
+    "template.disabled",
+  ],
+  domain: ["domain.allowed", "domain.revoked"],
+  plugin: ["plugin.installed", "plugin.approved", "plugin.revoked"],
+  signed_url: ["signed_url.issued", "signed_url.revoked"],
+  job: ["job.submitted", "job.cancelled", "job.failed", "job.completed"],
+  quota: ["quota.reserved", "quota.settled", "quota.overridden"],
+  deletion: ["deletion.requested", "deletion.eligible"],
+  restore: ["restore.requested", "restore.completed", "restore.failed"],
+  gc: ["gc.previewed", "gc.executed", "gc.aborted"],
+  backup: [
+    "backup.started",
+    "backup.completed",
+    "backup.failed",
+    "backup.verified",
+  ],
+  admin_override: ["admin_override.applied", "admin_override.revoked"],
+} as const;
+
+export const AUDIT_EVENT_CLASSES = [
+  "auth",
+  "role",
+  "session",
+  "oidc",
+  "project",
+  "library",
+  "publication",
+  "provider",
+  "template",
+  "domain",
+  "plugin",
+  "signed_url",
+  "job",
+  "quota",
+  "deletion",
+  "restore",
+  "gc",
+  "backup",
+  "admin_override",
+] as const;
+
+export type AuditEventClass = (typeof AUDIT_EVENT_CLASSES)[number];

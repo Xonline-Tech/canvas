@@ -3,7 +3,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { taskIdSchema } from "../../packages/testkit/src/evidence/plan-types";
-import { buildDag, parsePlan } from "../../packages/testkit/src/index";
+import {
+  buildDag,
+  calculateReadySet,
+  parsePlan,
+  resolvePlanRevision,
+} from "../../packages/testkit/src/index";
 
 const planPath = resolve(
   import.meta.dir,
@@ -72,6 +77,40 @@ test("blocked task headings remain canonical nodes and reject unknown markers", 
     (source) => source.replace("- [~] 8.", "- [?] 8."),
     "unknown task checkbox marker",
   );
+});
+
+test("confirmed plan history and dependency-derived ready set remain synchronized", () => {
+  const plan = parsePlan(planPath);
+  const dag = buildDag(plan);
+  const priorSha =
+    "135d7ef3f6139268c831e2c74756b716764f11d72da45f2f74cbe13f5a9fa617";
+
+  expect(
+    resolvePlanRevision(resolve(import.meta.dir, "../.."), plan.slug, priorSha)
+      .sha256,
+  ).toBe(priorSha);
+  expect(dag.nodes).toHaveLength(83);
+  expect(
+    dag.nodes.find((node) => node.id === taskIdSchema.parse(8))?.status,
+  ).toBe("blocked");
+  expect(
+    dag.nodes.find((node) => node.id === taskIdSchema.parse(10))?.status,
+  ).toBe("passed");
+  expect(
+    dag.nodes.find((node) => node.id === taskIdSchema.parse(11))?.dependsOn,
+  ).toContain(taskIdSchema.parse(9));
+  const ready = calculateReadySet(dag, {
+    plan: plan.slug,
+    tasks: dag.nodes.map((node) => ({
+      id: node.id,
+      status: node.status === "passed" ? "passed" : "pending",
+    })),
+    dispatch: [],
+  });
+  expect(ready).toContain(taskIdSchema.parse(78));
+  expect(ready).not.toContain(taskIdSchema.parse(9));
+  expect(ready).not.toContain(taskIdSchema.parse(57));
+  expect(ready).not.toContain(taskIdSchema.parse(11));
 });
 
 test("plan parser rejects missing, duplicate, malformed, drifted, and cyclic nodes", () => {

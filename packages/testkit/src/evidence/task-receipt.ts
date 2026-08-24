@@ -86,6 +86,21 @@ export const task10FailingArgv = [
   "tests/integration/prompts-database.test.ts",
   "tests/unit/prompts-openapi.test.ts",
 ] as const;
+export const task78Argv = [
+  ["bun", "run", "plan:lint"],
+  ["bun", "run", "evidence:verify", "--", "--fixtures"],
+  ["bun", "run", "db:generate"],
+  ["bun", "run", "db:migrate:test"],
+  ["bun", "run", "test:integration", "--filter", "audit-writer"],
+  ["bun", "run", "check"],
+  ["bun", "run", "test:unit"],
+  ["bun", "run", "build"],
+  ["bun", "run", "check"],
+] as const;
+export const task78FailingArgv = [
+  "bun",
+  "scripts/task78-failing-first.ts",
+] as const;
 export const task7FailingArgv = [
   "bun",
   "test",
@@ -141,7 +156,7 @@ const task5FailingArgv = task5Argv[0];
 const verifyArgv = (
   pre: PreReceipt,
   expected: readonly (readonly string[])[],
-  task: 3 | 4 | 5 | 6 | 7 | 8 | 10 | 55 | 74,
+  task: 3 | 4 | 5 | 6 | 7 | 8 | 10 | 55 | 74 | 78,
 ): void => {
   const actual = pre.commands.map((command) => command.argv);
   if (canonicalJson(actual) !== canonicalJson(expected)) {
@@ -155,7 +170,7 @@ const verifyArgv = (
 const verifyFailingFirst = (
   attemptDir: string,
   pre: PreReceipt,
-  task: 3 | 4 | 5 | 6 | 7 | 8 | 10,
+  task: 3 | 4 | 5 | 6 | 7 | 8 | 10 | 78,
 ): void => {
   const command = pre.failingFirstCommand;
   if (command === undefined) {
@@ -244,6 +259,35 @@ const verifyTask10Database = (pre: PreReceipt): void => {
     throw new EvidenceError(
       "receipt",
       "Task 10 explicit Docker lifecycle evidence is missing",
+    );
+  }
+};
+
+const verifyTask78 = (attemptDir: string, pre: PreReceipt): void => {
+  verifyArgv(pre, task78Argv, 78);
+  verifyFailingFirst(attemptDir, pre, 78);
+  if (
+    pre.failingFirstCommand === undefined ||
+    canonicalJson(pre.failingFirstCommand.argv) !==
+      canonicalJson(task78FailingArgv)
+  ) {
+    throw new EvidenceError(
+      "receipt",
+      "Task 78 failing-first argv is not exact",
+    );
+  }
+  if (pre.sourceBase === undefined) {
+    throw new EvidenceError("receipt", "Task 78 sourceBase is required");
+  }
+  if (
+    pre.databaseEvidence === undefined ||
+    pre.databaseEvidence.lifecycleMode !== "explicit-label-reaper-v1" ||
+    pre.databaseEvidence.ryukDisabled !== true ||
+    pre.databaseEvidence.dockerCli !== "/usr/bin/docker"
+  ) {
+    throw new EvidenceError(
+      "receipt",
+      "Task 78 explicit Docker lifecycle evidence is missing",
     );
   }
 };
@@ -403,4 +447,5 @@ export const verifyTaskReceipt = (
       throw new EvidenceError("receipt", "Task 10 sourceBase is required");
     verifyTask10Database(pre);
   }
+  if (pre.task === 78) verifyTask78(attemptDir, pre);
 };

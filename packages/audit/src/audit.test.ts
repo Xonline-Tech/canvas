@@ -89,6 +89,22 @@ describe("audit redaction", () => {
     );
   });
 
+  test("rejects recursive secret, auth, prompt, hash, cookie and URL corpus", () => {
+    for (const metadata of [
+      { nested: { password: "secret" } },
+      { headers: [{ authorization: "Bearer abc" }] },
+      { promptBody: "full private prompt" },
+      { sha256Hash: "a".repeat(64) },
+      { sessionCookie: "sid=secret" },
+      { destination: "https://example.com/private" },
+      { note: "Bearer abc.def.ghi" },
+    ]) {
+      expect(() => createAuditDraft({ ...input, metadata })).toThrow(
+        AuditInputError,
+      );
+    }
+  });
+
   test("accepts typed user, service, and system actors", () => {
     expect(AuditActorSchema.safeParse(input.actor).success).toBe(true);
     expect(

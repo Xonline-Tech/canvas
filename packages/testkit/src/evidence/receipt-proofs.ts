@@ -9,7 +9,11 @@ export type TaskReceiptProof = {
 export const taskReceiptProofs = (
   pre: PreReceipt,
 ): readonly TaskReceiptProof[] => [
-  ...((pre.task === 3 || pre.task === 4 || pre.task === 6 || pre.task === 55) &&
+  ...((pre.task === 3 ||
+    pre.task === 4 ||
+    pre.task === 6 ||
+    pre.task === 55 ||
+    pre.task === 78) &&
   pre.failingFirstCommand !== undefined
     ? [{ root: "attempt", proof: pre.failingFirstCommand.log } as const]
     : []),

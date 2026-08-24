@@ -5,5 +5,10 @@
   "exports": "./src/index.ts",
   "scripts": {
     "build": "\"$BUN_EXE\" --version && \"$BUN_EXE\" build src/index.ts --outdir dist"
+  },
+  "dependencies": {
+    "@canvas/contracts": "workspace:*",
+    "postgres": "3.4.9",
+    "zod": "4.4.3"
   }
 }

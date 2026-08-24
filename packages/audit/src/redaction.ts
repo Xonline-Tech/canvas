@@ -12,6 +12,8 @@ const FORBIDDEN_KEY =
   /(?:password|passcode|secret|credential|hash|token|cookie|authorization|auth[-_ ]?header|prompt|signed[-_ ]?url|api[-_ ]?key)/i;
 const SIGNED_QUERY =
   /(?:x-amz-signature|x-amz-credential|signature|sig|token)=/i;
+const SECRET_VALUE =
+  /^(?:bearer|basic)\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/i;
 
 export class AuditInputError extends Error {
   readonly code = "AUDIT_INPUT_INVALID" as const;
@@ -36,8 +38,8 @@ const redact = (value: unknown, depth: number): JsonValue => {
     typeof value === "string" ||
     typeof value === "boolean"
   ) {
-    if (typeof value === "string" && isCredentialedUrl(value))
-      throw new AuditInputError("credentialed or signed URL is forbidden");
+    if (typeof value === "string" && (isUrl(value) || SECRET_VALUE.test(value)))
+      throw new AuditInputError("URL or credential material is forbidden");
     return value;
   }
   if (typeof value === "number" && Number.isFinite(value)) return value;
@@ -70,10 +72,12 @@ const redact = (value: unknown, depth: number): JsonValue => {
   return result;
 };
 
-const isCredentialedUrl = (value: string): boolean => {
+const isUrl = (value: string): boolean => {
   try {
     const url = new URL(value);
     return (
+      url.protocol === "http:" ||
+      url.protocol === "https:" ||
       url.username.length > 0 ||
       url.password.length > 0 ||
       SIGNED_QUERY.test(url.search)

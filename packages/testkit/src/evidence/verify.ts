@@ -164,7 +164,10 @@ export const verifyReceiptData = (
       "amended commit parent differs from sourceBase",
     );
   }
-  if ((pre.task === 7 || pre.task === 10) && pre.sourceBase === undefined) {
+  if (
+    (pre.task === 7 || pre.task === 10 || pre.task === 78) &&
+    pre.sourceBase === undefined
+  ) {
     throw new EvidenceError(
       "receipt",
       `Task ${pre.task} sourceBase is required`,

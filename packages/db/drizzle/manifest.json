@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "migrationsSchema": "public",
   "migrationsTable": "__drizzle_migrations",
-  "journalSha256": "7d0985b5dea928e1896a82afe6f309542ece8e4ae24ceda373f4dd48211df3ea",
+  "journalSha256": "e60c2a69d134bb9b38f2b4c1ce1799f0cf4185231235dc64e3434ecc7ad5792d",
   "migrations": [
     {
       "index": 0,
@@ -98,6 +98,30 @@
       "createdAt": 1787567433469,
       "migrationId": "0198bb0b-d192-7000-8000-000000000009",
       "version": 8,
+      "minimumReaderVersion": 1
+    },
+    {
+      "index": 8,
+      "tag": "0008_schema_version",
+      "sqlFile": "0008_schema_version.sql",
+      "sqlSha256": "168564636807c04d4d9121d7ef97a110d14ce4ad4833ccc9cbfbd901cccb724d",
+      "snapshotFile": "meta/0008_snapshot.json",
+      "snapshotSha256": "cedee8136ff55fb66e66a53ac0502a5858b4c174a9205ad539d61aa99988dbe3",
+      "createdAt": 1787570191725,
+      "migrationId": "0198bb0b-d192-7000-8000-000000000010",
+      "version": 9,
+      "minimumReaderVersion": 1
+    },
+    {
+      "index": 9,
+      "tag": "0009_audit_writer_boundary",
+      "sqlFile": "0009_audit_writer_boundary.sql",
+      "sqlSha256": "8c106ed3f179fa3cf0d0ce0286522b3e2918fb0a6b9815e921023237e09a67f3",
+      "snapshotFile": "meta/0009_snapshot.json",
+      "snapshotSha256": "cf9e15904eddb744f4b3426e574dd28e3220c613a65bf279db93ad4adf0df82e",
+      "createdAt": 1787576400000,
+      "migrationId": "0198bb0b-d192-7000-8000-000000000011",
+      "version": 10,
       "minimumReaderVersion": 1
     }
   ]

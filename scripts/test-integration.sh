@@ -12,6 +12,7 @@ auth_local=false
 projects=false
 storage_upload=false
 prompts=false
+audit_writer=false
 migrations_only=false
 
 while [ "$#" -gt 0 ]; do
@@ -24,6 +25,7 @@ while [ "$#" -gt 0 ]; do
         projects) projects=true ;;
         storage-upload) storage_upload=true ;;
         prompts) prompts=true ;;
+        audit-writer) audit_writer=true ;;
         compose-smoke) compose_smoke=true ;;
         *) printf 'unsupported integration package filter: %s\n' "$2" >&2; exit 2 ;;
       esac
@@ -63,6 +65,13 @@ fi
 
 if [ "$prompts" = true ]; then
   exec bun test --timeout 240000 tests/integration/prompts.test.ts tests/integration/prompts-database.test.ts tests/integration/prompts-security.test.ts
+fi
+
+if [ "$audit_writer" = true ]; then
+  exec bun test --timeout 240000 \
+    tests/integration/audit-writer.test.ts \
+    tests/integration/audit-writer-security.test.ts \
+    tests/integration/audit-writer-retention.test.ts
 fi
 
 if [ "$migrations_only" = true ]; then
