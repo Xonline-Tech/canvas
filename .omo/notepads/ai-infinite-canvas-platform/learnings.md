@@ -4,3 +4,5 @@
 - Yjs merge tests must encode deltas from a shared base state vector. Full updates from independently initialized documents include competing initial writes and do not model independent scalar edits.
 - Task 58 remediation keeps current snapshots canonical through `canonicalCanvasJson`, while legacy snapshots sort only their top-level node/edge arrays by stable ID and recover through the registered `0/0 -> 1/1` migration.
 - Task 14 command IDs are tracked in a non-exported Y.Map under `meta.appliedCommands`; canonical semantic exports therefore remain unchanged for duplicate no-op delivery while accepted mutations remain idempotent.
+- Task 15 viewport math clamps non-finite and extreme transform values before DOM/SVG styles are emitted; zoom anchoring is calculated in world coordinates before the new scale is applied.
+- The pinned reference's SVG connection geometry maps node right-center to target left-center with deterministic cubic controls; invalid endpoint geometry is omitted rather than emitting malformed SVG.

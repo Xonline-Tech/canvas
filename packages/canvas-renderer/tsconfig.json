@@ -2,6 +2,8 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "composite": true,
+    "jsx": "react-jsx",
+    "lib": ["ESNext", "DOM"],
     "tsBuildInfoFile": "../../.task1-tmp/tsbuildinfo/canvas-renderer.tsbuildinfo"
   },
   "include": ["src"]

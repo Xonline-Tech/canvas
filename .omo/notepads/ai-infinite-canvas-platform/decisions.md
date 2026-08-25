@@ -4,3 +4,5 @@
 - Task 13 rejects runtime payload classes and forbidden inline/secret-bearing strings at the JSON boundary, while preserving unknown plugin node `data` as bounded opaque JSON for later plugin tasks.
 - Task 58 markers are stable machine identifiers in the form `canvas-schema:<source-schema>/<source-reader>-><target-schema>/<target-reader>`; the current no-op path uses `canvas-schema:1/1->1/1`.
 - Task 14 keeps result/reference command payloads inside bounded node metadata because Task 13 owns the strict node shape; command application preserves the node Y.Map identity while updating those metadata values.
+- Task 15 keeps the renderer free of Yjs/model imports: viewport state is caller-owned, world children remain React children, and no renderer path mutates document state.
+- SVG hit targets use focusable anchors with deterministic path data and keyboard activation; the visible curve remains a separate non-interactive path beneath the hit target.
