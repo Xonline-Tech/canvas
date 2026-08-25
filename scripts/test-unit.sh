@@ -4,6 +4,7 @@ set -eu
 timeout=120000
 contracts=false
 config=false
+canvas_schema=false
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -12,6 +13,7 @@ while [ "$#" -gt 0 ]; do
       case "$2" in
         @canvas/contracts) contracts=true ;;
         @canvas/config) config=true ;;
+        canvas-schema) canvas_schema=true ;;
         *) printf 'unsupported unit package filter: %s\n' "$2" >&2; exit 2 ;;
       esac
       shift 2
@@ -23,7 +25,7 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-if [ "$contracts" = false ] && [ "$config" = false ]; then
+if [ "$contracts" = false ] && [ "$config" = false ] && [ "$canvas_schema" = false ]; then
   exec bun test --timeout "$timeout" tests/unit
 fi
 
@@ -33,5 +35,8 @@ if [ "$contracts" = true ]; then
 fi
 if [ "$config" = true ]; then
   set -- "$@" tests/unit/config.test.ts tests/unit/config-remediation.test.ts tests/unit/config-env-audit.test.ts
+fi
+if [ "$canvas_schema" = true ]; then
+  set -- "$@" tests/unit/canvas-schema.test.ts tests/unit/canvas-yjs.test.ts
 fi
 exec bun test --timeout "$timeout" "$@"

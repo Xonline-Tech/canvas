@@ -4,5 +4,10 @@
   "type": "module",
   "scripts": {
     "build": "\"$BUN_EXE\" --version && \"$BUN_EXE\" build src/index.ts --outdir dist"
+  },
+  "dependencies": {
+    "@canvas/contracts": "workspace:*",
+    "yjs": "13.6.27",
+    "zod": "4.4.3"
   }
 }

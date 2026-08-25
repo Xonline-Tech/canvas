@@ -63,6 +63,11 @@
     },
     "packages/audit": {
       "name": "@canvas/audit",
+      "dependencies": {
+        "@canvas/contracts": "workspace:*",
+        "postgres": "3.4.9",
+        "zod": "4.4.3",
+      },
     },
     "packages/auth": {
       "name": "@canvas/auth",
@@ -80,6 +85,11 @@
     },
     "packages/canvas-model": {
       "name": "@canvas/canvas-model",
+      "dependencies": {
+        "@canvas/contracts": "workspace:*",
+        "yjs": "13.6.27",
+        "zod": "4.4.3",
+      },
     },
     "packages/canvas-renderer": {
       "name": "@canvas/canvas-renderer",
