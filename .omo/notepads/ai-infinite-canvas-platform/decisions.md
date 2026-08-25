@@ -2,3 +2,4 @@
 
 - Task 13 uses the hard plan ceilings for document schema validation: 25,000 nodes, 100,000 edges, 64 KiB metadata, 256 KiB plugin data, 64 KiB strings, and current schema/minReader version 1.
 - Task 13 rejects runtime payload classes and forbidden inline/secret-bearing strings at the JSON boundary, while preserving unknown plugin node `data` as bounded opaque JSON for later plugin tasks.
+- Task 58 markers are stable machine identifiers in the form `canvas-schema:<source-schema>/<source-reader>-><target-schema>/<target-reader>`; the current no-op path uses `canvas-schema:1/1->1/1`.
