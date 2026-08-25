@@ -6,7 +6,7 @@ while [ "$#" -gt 0 ]; do
   case "$1" in
     --grep)
       [ "$#" -ge 2 ] || { printf '%s\n' 'missing --grep value' >&2; exit 2; }
-       [ "$2" = "@setup" ] || [ "$2" = "@viewport" ] || { printf 'unsupported e2e grep: %s\n' "$2" >&2; exit 2; }
+       [ "$2" = "@setup" ] || [ "$2" = "@viewport" ] || [ "$2" = "@node-editor" ] || { printf 'unsupported e2e grep: %s\n' "$2" >&2; exit 2; }
       grep_value="$2"
       shift 2
       ;;
@@ -18,6 +18,7 @@ while [ "$#" -gt 0 ]; do
 done
 
 [ "$grep_value" = "@viewport" ] && exec sh scripts/test-e2e-viewport.sh
+[ "$grep_value" = "@node-editor" ] && exec sh scripts/test-e2e-node-editor.sh
 [ "$grep_value" = "@setup" ] || { printf '%s\n' 'test:e2e requires --grep @setup or @viewport' >&2; exit 2; }
 
 image='mcr.microsoft.com/playwright:v1.55.0-noble@sha256:b27e719ecbfef153e13fd24e8341736733bf2658b229677eb21ff57ff5d7fb29'

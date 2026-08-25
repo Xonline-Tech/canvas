@@ -6,3 +6,4 @@
 - Task 14 command IDs are tracked in a non-exported Y.Map under `meta.appliedCommands`; canonical semantic exports therefore remain unchanged for duplicate no-op delivery while accepted mutations remain idempotent.
 - Task 15 viewport math clamps non-finite and extreme transform values before DOM/SVG styles are emitted; zoom anchoring is calculated in world coordinates before the new scale is applied.
 - The pinned reference's SVG connection geometry maps node right-center to target left-center with deterministic cubic controls; invalid endpoint geometry is omitted rather than emitting malformed SVG.
+- Task 16 browser evidence validated that an empty text shell transitions to populated content and exposes regenerate in place while prompt and result fields remain separate.

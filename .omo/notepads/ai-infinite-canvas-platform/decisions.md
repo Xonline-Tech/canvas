@@ -6,3 +6,4 @@
 - Task 14 keeps result/reference command payloads inside bounded node metadata because Task 13 owns the strict node shape; command application preserves the node Y.Map identity while updating those metadata values.
 - Task 15 keeps the renderer free of Yjs/model imports: viewport state is caller-owned, world children remain React children, and no renderer path mutates document state.
 - SVG hit targets use focusable anchors with deterministic path data and keyboard activation; the visible curve remains a separate non-interactive path beneath the hit target.
+- Task 16 keeps its richer shell contract in `apps/web` over the existing bounded metadata boundary; content mutations map to typed Task 14 `setResult`, while prompt/model/template/parameter mutations map to typed `setReference`, preserving prompt/result separation without Yjs access in components.
