@@ -6,6 +6,7 @@ contracts=false
 config=false
 canvas_schema=false
 migrations=false
+commands=false
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -16,6 +17,7 @@ while [ "$#" -gt 0 ]; do
         @canvas/config) config=true ;;
         canvas-schema) canvas_schema=true ;;
         canvas-migrations) migrations=true ;;
+        canvas-commands) commands=true ;;
         *) printf 'unsupported unit package filter: %s\n' "$2" >&2; exit 2 ;;
       esac
       shift 2
@@ -27,7 +29,7 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-if [ "$contracts" = false ] && [ "$config" = false ] && [ "$canvas_schema" = false ] && [ "$migrations" = false ]; then
+if [ "$contracts" = false ] && [ "$config" = false ] && [ "$canvas_schema" = false ] && [ "$migrations" = false ] && [ "$commands" = false ]; then
   exec bun test --timeout "$timeout" tests/unit
 fi
 
@@ -43,5 +45,8 @@ if [ "$canvas_schema" = true ]; then
 fi
 if [ "$migrations" = true ]; then
   set -- "$@" tests/unit/canvas-migrations.test.ts
+fi
+if [ "$commands" = true ]; then
+  set -- "$@" tests/unit/canvas-commands.test.ts
 fi
 exec bun test --timeout "$timeout" "$@"

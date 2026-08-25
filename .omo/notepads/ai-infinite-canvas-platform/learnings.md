@@ -3,3 +3,4 @@
 - Task 13 keeps the canvas model package pure Yjs/Zod: one Y.Doc has root `meta`, `nodes`, `edges`, `nodeOrder`, and `edgeOrder`; node scalar patches mutate fields inside the existing Y.Map rather than replacing node maps.
 - Yjs merge tests must encode deltas from a shared base state vector. Full updates from independently initialized documents include competing initial writes and do not model independent scalar edits.
 - Task 58 remediation keeps current snapshots canonical through `canonicalCanvasJson`, while legacy snapshots sort only their top-level node/edge arrays by stable ID and recover through the registered `0/0 -> 1/1` migration.
+- Task 14 command IDs are tracked in a non-exported Y.Map under `meta.appliedCommands`; canonical semantic exports therefore remain unchanged for duplicate no-op delivery while accepted mutations remain idempotent.
