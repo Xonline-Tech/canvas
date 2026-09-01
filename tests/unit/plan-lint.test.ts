@@ -83,7 +83,7 @@ test("confirmed plan history and dependency-derived ready set remain synchronize
   const plan = parsePlan(planPath);
   const dag = buildDag(plan);
   const priorSha =
-    "135d7ef3f6139268c831e2c74756b716764f11d72da45f2f74cbe13f5a9fa617";
+    "62597dcc429c9d53f2cabc2ec04f14f218b6e9113f2aa7102ff0403d006a2cc8";
 
   expect(
     resolvePlanRevision(resolve(import.meta.dir, "../.."), plan.slug, priorSha)
@@ -107,7 +107,9 @@ test("confirmed plan history and dependency-derived ready set remain synchronize
     })),
     dispatch: [],
   });
-  expect(ready).toContain(taskIdSchema.parse(78));
+  expect(
+    dag.nodes.find((node) => node.id === taskIdSchema.parse(78))?.status,
+  ).toBe("passed");
   expect(ready).not.toContain(taskIdSchema.parse(9));
   expect(ready).not.toContain(taskIdSchema.parse(57));
   expect(ready).not.toContain(taskIdSchema.parse(11));

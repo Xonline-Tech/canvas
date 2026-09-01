@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "plan": "ai-infinite-canvas-platform",
-  "planSha256": "62597dcc429c9d53f2cabc2ec04f14f218b6e9113f2aa7102ff0403d006a2cc8",
+  "planSha256": "47ee8fe5f4feda112c5c3b0d9f15200b39ebef02b7672982e810631c3f44ca1d",
   "rules": [
     "all-except-1-74-depend-on-74",
     "vendor-reference-except-55-depend-on-55"
@@ -197,7 +197,7 @@
     {
       "id": 9,
       "phase": 2,
-      "status": "pending",
+      "status": "blocked",
       "dependsOn": [
         7,
         8,
@@ -241,7 +241,7 @@
     {
       "id": 11,
       "phase": 2,
-      "status": "pending",
+      "status": "blocked",
       "dependsOn": [
         7,
         9,
@@ -258,7 +258,7 @@
     {
       "id": 12,
       "phase": 2,
-      "status": "pending",
+      "status": "blocked",
       "dependsOn": [
         3,
         5,
@@ -1356,7 +1356,7 @@
     {
       "id": 57,
       "phase": 2,
-      "status": "pending",
+      "status": "blocked",
       "dependsOn": [
         5,
         6,
@@ -1821,7 +1821,7 @@
     {
       "id": 78,
       "phase": 2,
-      "status": "pending",
+      "status": "passed",
       "dependsOn": [
         3,
         5,

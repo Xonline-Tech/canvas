@@ -9,6 +9,7 @@ migrations=false
 commands=false
 canvas_viewport=false
 core_nodes=false
+web_cache=false
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -22,6 +23,7 @@ while [ "$#" -gt 0 ]; do
         canvas-commands) commands=true ;;
          canvas-viewport) canvas_viewport=true ;;
          core-nodes) core_nodes=true ;;
+         web-cache) web_cache=true ;;
         *) printf 'unsupported unit package filter: %s\n' "$2" >&2; exit 2 ;;
       esac
       shift 2
@@ -33,7 +35,7 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-if [ "$contracts" = false ] && [ "$config" = false ] && [ "$canvas_schema" = false ] && [ "$migrations" = false ] && [ "$commands" = false ] && [ "$canvas_viewport" = false ] && [ "$core_nodes" = false ]; then
+ if [ "$contracts" = false ] && [ "$config" = false ] && [ "$canvas_schema" = false ] && [ "$migrations" = false ] && [ "$commands" = false ] && [ "$canvas_viewport" = false ] && [ "$core_nodes" = false ] && [ "$web_cache" = false ]; then
   exec bun test --timeout "$timeout" tests/unit
 fi
 
@@ -58,5 +60,8 @@ if [ "$canvas_viewport" = true ]; then
 fi
 if [ "$core_nodes" = true ]; then
   set -- "$@" tests/unit/core-nodes.test.ts
+fi
+if [ "$web_cache" = true ]; then
+  set -- "$@" tests/unit/web-cache-storage.test.ts tests/unit/web-cache-leadership.test.ts
 fi
 exec bun test --timeout "$timeout" "$@"

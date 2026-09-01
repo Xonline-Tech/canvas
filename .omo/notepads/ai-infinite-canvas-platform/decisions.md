@@ -7,3 +7,5 @@
 - Task 15 keeps the renderer free of Yjs/model imports: viewport state is caller-owned, world children remain React children, and no renderer path mutates document state.
 - SVG hit targets use focusable anchors with deterministic path data and keyboard activation; the visible curve remains a separate non-interactive path beneath the hit target.
 - Task 16 keeps its richer shell contract in `apps/web` over the existing bounded metadata boundary; content mutations map to typed Task 14 `setResult`, while prompt/model/template/parameter mutations map to typed `setReference`, preserving prompt/result separation without Yjs access in components.
+- Task 19 keeps Yjs persistence and application cache storage in separate IndexedDB namespaces: y-indexeddb owns per-canvas document deltas, while Dexie owns summaries, outbox/tasks, and content-addressed Blob/thumbnail metadata and bytes.
+- Task 19 treats `navigator.storage.persist()` and `estimate()` as advisory typed outcomes; quota failures remain observable and eviction is deterministic LRU over entries that are neither unsynced nor referenced.

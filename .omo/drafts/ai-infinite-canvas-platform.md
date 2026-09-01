@@ -4,7 +4,7 @@ status: complete
 intent: clear
 review_required: false
 plan_path: .omo/plans/ai-infinite-canvas-platform.md
-plan_sha256: cd0f91c6df309cb769321af0a6ed327d63182acf20a484422a30c26db27c947f
+plan_sha256: 47ee8fe5f4feda112c5c3b0d9f15200b39ebef02b7672982e810631c3f44ca1d
 review_round_id: har-20260815-006-8ed8ce1d
 round_status: cancelled_to_standard
 pending-action: execute .omo/plans/ai-infinite-canvas-platform.md with start-work
@@ -168,7 +168,7 @@ phase: task4_recovery_plan_approved_pending_digest_binding
 workspace_root: /home/code/Repository/github.com/Xonline-Tech/canvas
 runtime_home: null
 target: .omo/plans/ai-infinite-canvas-platform.md
-plan_sha256: cd0f91c6df309cb769321af0a6ed327d63182acf20a484422a30c26db27c947f
+plan_sha256: 47ee8fe5f4feda112c5c3b0d9f15200b39ebef02b7672982e810631c3f44ca1d
 prior_review_plan_sha256: 74186833ca52e296cc7bbb39f40682e0f635282b3cca12f5ccb29a2c44b64551
 review_round_id: har-20260815-006-8ed8ce1d
 round_status: cancelled_to_standard
@@ -278,6 +278,7 @@ independent:
 - Previous plan SHA-256 `24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30` is archived at `planning/plan-revisions/24c98884d13532a3fb504c6c61a7e3ec7f7eb0813ea907abf45c9daa35720a30.md`; historical receipts resolve by that exact SHA while new receipts bind the current plan.
 - Current amended plan metadata: 149348 bytes, SHA-256 `74186833ca52e296cc7bbb39f40682e0f635282b3cca12f5ccb29a2c44b64551`; 83 tasks, dependencies and 14 phases unchanged.
 - Blocked-state governance amendment: predecessor plan SHA-256 `cd0f91c6df309cb769321af0a6ed327d63182acf20a484422a30c26db27c947f` is archived at `planning/plan-revisions/cd0f91c6df309cb769321af0a6ed327d63182acf20a484422a30c26db27c947f.md`; current plan SHA-256 is `135d7ef3f6139268c831e2c74756b716764f11d72da45f2f74cbe13f5a9fa617`, with `[~]` Task 8 blocked and completed checkboxes preserved.
+- Governance reconciliation: predecessor plan SHA-256 `62597dcc429c9d53f2cabc2ec04f14f218b6e9113f2aa7102ff0403d006a2cc8` is archived at `planning/plan-revisions/62597dcc429c9d53f2cabc2ec04f14f218b6e9113f2aa7102ff0403d006a2cc8.md`; current plan SHA-256 is `47ee8fe5f4feda112c5c3b0d9f15200b39ebef02b7672982e810631c3f44ca1d`, with `[~]` Tasks 8, 9, 11, 12 and 57 blocked, Tasks 10 and 78 checked, and all other checkbox markers preserved.
 
 ### Execution amendment: Task 4 containerized browser evidence
 - The user approved the exact official Playwright image and browser versions recorded in Decision 68 after the host proved unable to load Chromium without system libraries.

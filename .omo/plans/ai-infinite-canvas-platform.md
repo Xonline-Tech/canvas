@@ -281,7 +281,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: finalize image/video at default and exact hard boundaries; failure: cumulative animation pixels/bytes, peak RSS, dimensions, duration/fps/tracks, probe read/time/memory/concurrency, key/checksum/type/length and incomplete multipart fail closed before asset publication. Evidence `<attemptDir>/task-8-ai-infinite-canvas-platform.zip`
   Commit: Y | `feat(media): add private S3 object lifecycle`
 
-- [ ] 9. Add immutable project asset versions and reference tracking
+- [~] 9. Add immutable project asset versions and reference tracking
   What to do / Must NOT do: Implement assets/versions/references for text/image/video/plugin files, immutable measured probe metadata, project CRUD, hide/restore/copy/import and authoritative refs. Asset creation accepts only task 8/provider-31 probe receipts matching object digest and frozen limits; it cannot bypass decode/probe enforcement. Do not mutate versions or infer GC refs from arbitrary JSON.
   Parallelization: Wave 2 | Depends on: 7, 8, 74
   References: `.omo/drafts/ai-infinite-canvas-platform.md` Decisions 46, 49 and 64; `vendor/reference/infinite-canvas/docs/content/docs/development/canvas-data-structure.mdx`; planned `packages/db/src/schema/assets.ts`, `apps/api/src/modules/assets/`
@@ -297,7 +297,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: create prompt v1/v2 and use v1 on one canvas, v2 on another; failure: malformed variable schema, in-place update, Viewer write and deleting referenced prompt do not corrupt nodes. Evidence `<attemptDir>/task-10-ai-infinite-canvas-platform.json`
   Commit: Y | `feat(prompts): add versioned project prompt library`
 
-- [ ] 11. Implement organization publication snapshots for assets and prompts
+- [~] 11. Implement organization publication snapshots for assets and prompts
   What to do / Must NOT do: Add publication items/versions, provenance, independent immutable snapshot copy, explicit republish, organization browse/import and hide/restore. Source project edits/deletion must not change published data. Preserve object references without unauthorized source access. Do not create a public/anonymous endpoint or live alias to source records.
   Parallelization: Wave 2 | Depends on: 7, 9, 10, 74
   References: `.omo/drafts/ai-infinite-canvas-platform.md` Decisions 47-49; planned `packages/db/src/schema/publications.ts`, `apps/api/src/modules/publications/`
@@ -305,7 +305,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: publish prompt/asset then modify source and republish; failure: Viewer publish, cross-org access, source purge affecting snapshot and hidden-item new selection all fail. Evidence `<attemptDir>/task-11-ai-infinite-canvas-platform.json`
   Commit: Y | `feat(library): add organization publication snapshots`
 
-- [ ] 12. Implement quota, usage and configurable retention policy foundations
+- [~] 12. Implement quota, usage and configurable retention policy foundations
   What to do / Must NOT do: Add organization/project/user quota policies, most-specific inheritance, daily usage buckets, base currency/channel price/exchange-rate versions, hard reservations, storage accounting and default retention: live/success history retained, trash 30d, temporary/late 7d, jobs 180d, audit 365d. Admin overrides require reason/audit. Do not use floating-point money or queue counters as authority.
   Parallelization: Wave 2 | Depends on: 3, 5, 7, 9, 10, 11, 74
   References: `.omo/drafts/ai-infinite-canvas-platform.md` Decisions 52, 63 and 64; planned `packages/db/src/schema/{quota,usage,retention}.ts`, `apps/api/src/modules/quotas/`
@@ -313,7 +313,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: reserve and settle project/user usage in base currency; failure: concurrent overrun, stale exchange rate, negative usage, unaudited override and referenced-history expiry are prevented. Evidence `<attemptDir>/task-12-ai-infinite-canvas-platform.json`
   Commit: Y | `feat(quotas): add authoritative usage and retention policies`
 
-- [ ] 13. Define the bounded versioned Yjs canvas document schema
+- [x] 13. Define the bounded versioned Yjs canvas document schema
   What to do / Must NOT do: In `packages/canvas-model`, define one Y.Doc per canvas with schema/minReader fields, fine-grained node/edge Y.Maps, authoritative order Y.Arrays, bounded metadata/pluginData, asset/prompt version refs and deterministic canonical export/import. Task 58 owns migrations. Never store Blob/base64/data URLs/secrets/functions/classes or replace whole nodes for scalar edits.
   Parallelization: Wave 3 | Depends on: 2, 7, 74
   References: `.omo/drafts/ai-infinite-canvas-platform.md` Findings 3 and Decisions 36, 45; `vendor/reference/infinite-canvas/web/src/types/canvas.ts`; planned `packages/canvas-model/src/{document,node,edge,schema,canonical}.ts`
@@ -321,7 +321,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: import/export a multi-node media/plugin-reference fixture and merge concurrent scalar edits; failure: future minReader, media bytes, oversized metadata and duplicate IDs are rejected without modifying source bytes. Evidence `<attemptDir>/task-13-ai-infinite-canvas-platform.bin`
   Commit: Y | `feat(canvas-model): add versioned Yjs document`
 
-- [ ] 14. Implement the typed canvas command bus and graph invariants
+- [x] 14. Implement the typed canvas command bus and graph invariants
   What to do / Must NOT do: Define exhaustive create/update/delete/move/resize/edge/reorder/result commands, schema validation, one-transaction application, direct-parent extraction, edge sequence/order, duplicate/self-edge rejection, DAG cycle detection and server-reusable command checks. No component or plugin may mutate Yjs directly; do not add workflow execution.
   Parallelization: Wave 3 | Depends on: 13, 58, 74
   References: `.omo/drafts/ai-infinite-canvas-platform.md` Decisions 12 and 17-19; `vendor/reference/infinite-canvas/web/src/lib/canvas/{canvas-agent-ops,canvas-resource-references}.ts`; planned `packages/canvas-model/src/{commands,graph,resources}.ts`
@@ -329,7 +329,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: create/reorder multiple direct inputs and delete a node with edges; failure: cycle, stale endpoint, duplicate command, Viewer origin and unknown command produce typed non-mutating rejection. Evidence `<attemptDir>/task-14-ai-infinite-canvas-platform.json`
   Commit: Y | `feat(canvas-model): add command bus and DAG invariants`
 
-- [ ] 15. Extract the DOM/SVG viewport and connection renderer
+- [x] 15. Extract the DOM/SVG viewport and connection renderer
   What to do / Must NOT do: Adapt the pinned reference's viewport/pan/zoom/world layer and SVG curves/hit paths into `packages/canvas-renderer`, preserving editable DOM/plugin content and command-only mutations. Task 59 owns selection/drag/resize/minimap/culling/performance. Do not migrate primary rendering to WebGL/canvas or retain a page orchestrator.
   Parallelization: Wave 4 | Depends on: 13, 14, 74
   References: `vendor/reference/infinite-canvas/web/src/components/canvas/{infinite-canvas,canvas-connections}.tsx`; `THIRD_PARTY.yml`; planned `packages/canvas-renderer/src/{viewport,connections}.tsx`
@@ -337,7 +337,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: pan/zoom and connect nodes without remounting editors; failure: extreme zoom/coordinates, transformed overlays and invalid endpoint connections remain bounded/non-mutating. Evidence `<attemptDir>/task-15-ai-infinite-canvas-platform.zip`
   Commit: Y | `feat(canvas): extract DOM SVG renderer`
 
-- [ ] 16. Build unified text, image and video node shells and editor
+- [x] 16. Build unified text, image and video node shells and editor
   What to do / Must NOT do: Implement one node contract with title, prompt, selected model/template/params, current content, status, active task, bounded plugin data and modality renderer; click opens the editor with ordered direct-input list and drag reorder. Empty nodes generate; populated nodes regenerate in place. Text editing commits through commands. Do not merge prompt with result content or expose channel secrets.
   Parallelization: Wave 4 | Depends on: 14, 15, 74
   References: `.omo/drafts/ai-infinite-canvas-platform.md` Decisions 36 and 51-53; `vendor/reference/infinite-canvas/web/src/components/canvas/{canvas-node-prompt-panel,canvas-node}.tsx`; planned `apps/web/src/features/canvas/nodes/`, `apps/web/src/features/canvas/editor/`
@@ -665,7 +665,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: link a signed-in local account then authenticate via OIDC; failure: same-email auto-link, callback substitution, stale state, disabled provider, mismatched issuer and first-login escalation all fail closed. Evidence `<attemptDir>/task-56-ai-infinite-canvas-platform.json`
   Commit: Y | `feat(auth): add explicit OIDC account linking`
 
-- [ ] 57. Enforce cookieless media delivery and bounded URL revocation
+- [~] 57. Enforce cookieless media delivery and bounded URL revocation
   What to do / Must NOT do: Configure separate cookieless origin with the fixed seven-type inline preview allowlist, restrictive CORS/CSP and `nosniff`; force every other MIME attachment. Issue browser URLs 60s default/5m max and provider inputs 15m default/2h max; revoke future issuance immediately while recording bearer TTL. Do not inline SVG/HTML/JSON/audio or claim immediate revocation of issued URLs.
   Parallelization: Wave 2 | Depends on: 5, 6, 8, 74
   References: Fixed execution contracts > Provider and media security; `.omo/drafts/ai-infinite-canvas-platform.md` Decisions 10, 57 and 65; planned `packages/media/src/{delivery,signing,mime-policy}.ts`, `deploy/caddy/media.Caddyfile`
@@ -833,7 +833,7 @@ Your next move: 选择直接交给独立 worker 会话执行，或先运行双�
   QA scenarios: happy: clean source with a <=7-day pinned DB produces matching signed manifests; failure: DB age 8 days, digest drift, mutable image, dirty tree, missing source/notice, critical/high finding and expired/unsigned waiver block signing. Evidence `<attemptDir>/task-77-ai-infinite-canvas-platform.zip`
   Commit: Y | `chore(release): enforce provenance and security gates`
 
-- [ ] 78. Implement the append-only redacted audit writer and integrity checkpoints
+- [x] 78. Implement the append-only redacted audit writer and integrity checkpoints
   What to do / Must NOT do: Define typed event classes for auth/roles/sessions/OIDC, project/library/publication, provider/template/domain, plugin, signed URL, job/quota, deletion/restore/GC, backup and Admin override; write in the business transaction where possible, apply central field redaction and append integrity checkpoints under a DB role denied UPDATE/DELETE. Do not store secrets, full prompts, signed URLs or mutable audit rows.
   Parallelization: Wave 2 | Depends on: 3, 5, 74
   References: `.omo/drafts/ai-infinite-canvas-platform.md` Decisions 26-27 and 63; planned `packages/audit/src/{events,writer,redaction,integrity}.ts`, `packages/db/src/schema/audit.ts`
